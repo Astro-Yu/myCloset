@@ -1,5 +1,7 @@
 package com.yush.mycloset.item.domain;
 
+import com.yush.mycloset.global.domain.BaseEntity;
+import com.yush.mycloset.global.domain.ClockHolder;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Enumerated;
@@ -7,13 +9,18 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.time.LocalDate;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Getter
 @Entity
-@RequiredArgsConstructor
-public class Item {
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
+@ToString
+public class Item extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,10 +39,11 @@ public class Item {
 
     private LocalDate purchaseDate;
 
-    public Item(String name, Category category) {
+    public Item(String name, Category category, ClockHolder clockHolder) {
         validate(name, category);
         this.name = name;
         this.category = category;
+        this.createdAt = clockHolder.now();
     }
 
     private void validate(String name, Category category) {
@@ -51,7 +59,7 @@ public class Item {
 
     private void validateCategory(Category category) {
         if (category == null) {
-            throw new IllegalArgumentException("존재하지 않는 카테고리입니다.");
+            throw new IllegalArgumentException("카테고리는 비어있을 수 없습니다.");
         }
     }
 

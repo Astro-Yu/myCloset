@@ -1,8 +1,12 @@
 package com.yush.mycloset.global.domain;
 
+import jakarta.persistence.MappedSuperclass;
 import java.time.LocalDateTime;
 
+@MappedSuperclass
 public class BaseEntity {
-    private LocalDateTime createdAt;
-    private LocalDateTime deletedAt;
+
+    protected LocalDateTime createdAt;
+    protected LocalDateTime updatedAt;
+    protected LocalDateTime deletedAt;
 }

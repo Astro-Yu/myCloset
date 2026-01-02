@@ -1,10 +1,17 @@
 package com.yush.mycloset.item.presentation;
 
+import com.yush.mycloset.common.TestClockHolder;
+import com.yush.mycloset.global.domain.ClockHolder;
+import com.yush.mycloset.item.domain.Category;
+import com.yush.mycloset.item.domain.Item;
 import com.yush.mycloset.item.dto.request.ItemCreateRequest;
+import com.yush.mycloset.item.infrastructure.ItemRepository;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -13,8 +20,11 @@ import org.springframework.http.HttpStatus;
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class ItemControllerTest {
 
+    private final ClockHolder testClock = new TestClockHolder(LocalDateTime.now());
     @LocalServerPort
     private int port;
+    @Autowired
+    private ItemRepository itemRepository;
 
     @BeforeEach
     void setUp() {
@@ -33,5 +43,18 @@ class ItemControllerTest {
                 .when().post("/api/v1/item")
                 .then().log().all()
                 .statusCode(HttpStatus.CREATED.value());
+    }
+
+    @Test
+    void deleteItem() {
+        // given
+        Item item = itemRepository.save(new Item("하하", Category.TOP, testClock));
+
+        // when & then
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .when().delete("/api/v1/item/" + item.getId())
+                .then().log().all()
+                .statusCode(HttpStatus.NO_CONTENT.value());
     }
 }

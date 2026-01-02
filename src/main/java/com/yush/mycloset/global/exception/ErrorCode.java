@@ -1,0 +1,26 @@
+package com.yush.mycloset.global.exception;
+
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+
+@Getter
+public enum ErrorCode {
+
+    INTERNAL_SERVER_ERROR("G-001", "오류가 발생했습니다. 관리자에게 문의하세요.", HttpStatus.INTERNAL_SERVER_ERROR),
+
+    INVALID_CATEGORY_ERROR("I-001", "유효하지 않은 카테고리입니다.", HttpStatus.BAD_REQUEST),
+    ITEM_NOT_FOUND("I-002", "존재하지 않는 아이템입니다.", HttpStatus.NOT_FOUND),
+
+    USER_NOT_FOUND("U-001", "존재하지 않는 유저입니다.", HttpStatus.NOT_FOUND),
+    ;
+
+    private final String code;
+    private final String message;
+    private final HttpStatus status;
+
+    ErrorCode(String code, String message, HttpStatus status) {
+        this.code = code;
+        this.message = message;
+        this.status = status;
+    }
+}

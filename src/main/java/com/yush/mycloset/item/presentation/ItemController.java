@@ -7,6 +7,8 @@ import com.yush.mycloset.item.dto.response.ItemCreateResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,5 +27,13 @@ public class ItemController {
         HttpStatus status = HttpStatus.CREATED;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<SuccessResponse<Void>> delete(@PathVariable Long id) {
+        itemService.delete(id);
+        HttpStatus status = HttpStatus.NO_CONTENT;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, null));
     }
 }
