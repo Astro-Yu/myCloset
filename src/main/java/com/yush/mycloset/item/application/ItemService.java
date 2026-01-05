@@ -7,17 +7,32 @@ import com.yush.mycloset.item.domain.Category;
 import com.yush.mycloset.item.domain.Item;
 import com.yush.mycloset.item.dto.request.ItemCreateRequest;
 import com.yush.mycloset.item.dto.response.ItemCreateResponse;
+import com.yush.mycloset.item.dto.response.ItemResponse;
 import com.yush.mycloset.item.infrastructure.ItemRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class ItemService {
 
     private final ItemRepository itemRepository;
     private final ClockHolder clockHolder;
 
+    // 추후에 특정 유저의 모든 아이템을 검색하도록 변경해야함.
+    public List<ItemResponse> getAllItems() {
+        List<Item> items = itemRepository.findAll();
+
+        return items.stream()
+                .map(ItemResponse::of)
+                .toList();
+    }
+
+
+    @Transactional
     public ItemCreateResponse createItem(ItemCreateRequest request) {
         Category category = Category.valueOf(request.category());
         Item item = new Item(request.name(), category, clockHolder);
@@ -27,6 +42,7 @@ public class ItemService {
         return ItemCreateResponse.of(savedItem);
     }
 
+    @Transactional
     public void delete(Long id) {
         Item item = itemRepository.findById(id).orElseThrow(() -> new CustomException(ErrorCode.ITEM_NOT_FOUND));
 

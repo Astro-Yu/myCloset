@@ -26,6 +26,9 @@ public class Item extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+//    @Column(nullable = false)
+//    private Long userId;
+
     @Column(nullable = false)
     private String name;
 

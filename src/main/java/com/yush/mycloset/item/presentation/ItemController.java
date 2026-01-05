@@ -4,10 +4,13 @@ import com.yush.mycloset.global.dto.response.SuccessResponse;
 import com.yush.mycloset.item.application.ItemService;
 import com.yush.mycloset.item.dto.request.ItemCreateRequest;
 import com.yush.mycloset.item.dto.response.ItemCreateResponse;
+import com.yush.mycloset.item.dto.response.ItemResponse;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -15,11 +18,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("api/v1/item")
+@RequestMapping("api/v1/items")
 @RequiredArgsConstructor
 public class ItemController {
 
     private final ItemService itemService;
+
+    @GetMapping
+    public ResponseEntity<SuccessResponse<List<ItemResponse>>> getItems() {
+        List<ItemResponse> responses = itemService.getAllItems();
+        HttpStatus status = HttpStatus.OK;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));
+    }
 
     @PostMapping
     public ResponseEntity<SuccessResponse<ItemCreateResponse>> createItem(@RequestBody ItemCreateRequest request) {
@@ -30,7 +41,7 @@ public class ItemController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<SuccessResponse<Void>> delete(@PathVariable Long id) {
+    public ResponseEntity<SuccessResponse<Void>> deleteItem(@PathVariable Long id) {
         itemService.delete(id);
         HttpStatus status = HttpStatus.NO_CONTENT;
 
