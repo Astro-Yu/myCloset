@@ -1,6 +1,7 @@
 package com.yush.mycloset.item.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 import com.yush.mycloset.common.DbCleaner;
 import com.yush.mycloset.common.TestClockHolder;
@@ -80,14 +81,48 @@ class ItemControllerTest {
         // when & then
         List<ItemResponse> responses = RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
-                .when().get("/api/v1/items?category=TOP")
+                .when().get("/api/v1/items?category=top")
                 .then().log().all()
                 .statusCode(HttpStatus.OK.value())
                 .extract()
                 .jsonPath()
                 .getList("data", ItemResponse.class);
 
-        assertThat(responses).hasSize(1);
+        assertAll(
+                () -> assertThat(responses).hasSize(1),
+                () -> assertThat(responses)
+                        .extracting("name")
+                        .containsExactly("상의")
+        );
+    }
+
+    @Test
+    void getRecentItems() {
+        // given
+        Item itemTop = new Item("상의", Category.TOP, new TestClockHolder(LocalDateTime.now().minusDays(3)));
+        Item itemBottom = new Item("하의", Category.BOTTOM, new TestClockHolder(LocalDateTime.now().minusDays(2)));
+        Item itemShoes = new Item("신발", Category.SHOES, new TestClockHolder(LocalDateTime.now().minusDays(1)));
+        itemRepository.saveAll(List.of(itemTop, itemShoes, itemBottom));
+
+        // when & then
+        List<ItemResponse> responses = RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .queryParam("page", 0)
+                .queryParam("size", 2)
+                .queryParam("sort", "createdAt,desc")
+                .when().get("/api/v1/items/recent")
+                .then().log().all()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .jsonPath()
+                .getList("data", ItemResponse.class);
+
+        assertAll(
+                () -> assertThat(responses).hasSize(2),
+                () -> assertThat(responses)
+                        .extracting("name")
+                        .containsExactly("신발", "하의")
+        );
     }
 
     @Test

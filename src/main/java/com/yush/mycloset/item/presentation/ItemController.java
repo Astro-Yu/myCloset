@@ -7,6 +7,9 @@ import com.yush.mycloset.item.dto.response.ItemCreateResponse;
 import com.yush.mycloset.item.dto.response.ItemResponse;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -38,6 +41,16 @@ public class ItemController {
             @RequestParam String category
     ) {
         List<ItemResponse> responses = itemService.getItemsByCategory(category);
+        HttpStatus status = HttpStatus.OK;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));
+    }
+
+    @GetMapping("/recent")
+    public ResponseEntity<SuccessResponse<List<ItemResponse>>> getRecentItems(
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        List<ItemResponse> responses = itemService.getRecentItems(pageable);
         HttpStatus status = HttpStatus.OK;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));

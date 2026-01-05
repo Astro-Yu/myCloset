@@ -11,6 +11,8 @@ import com.yush.mycloset.item.dto.response.ItemResponse;
 import com.yush.mycloset.item.infrastructure.ItemRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +40,15 @@ public class ItemService {
         List<Item> items = itemRepository.findAllByCategory(category);
 
         return items.stream()
+                .map(ItemResponse::of)
+                .toList();
+    }
+
+    // 추후에 특정 유저의 아이템을 검색하도록 변경해야함.
+    public List<ItemResponse> getRecentItems(Pageable pageable) {
+        Page<Item> items = itemRepository.findAll(pageable);
+
+        return items.getContent().stream()
                 .map(ItemResponse::of)
                 .toList();
     }
