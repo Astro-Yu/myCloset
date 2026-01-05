@@ -33,6 +33,8 @@ public class Item extends BaseEntity {
     @Enumerated
     private Category category;
 
+    private String imageUrl;
+
     private Long price;
 
     private String brand;
@@ -73,5 +75,9 @@ public class Item extends BaseEntity {
 
     public void updatePrice(Long price) {
         this.price = price;
+    }
+
+    public void updateImage(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

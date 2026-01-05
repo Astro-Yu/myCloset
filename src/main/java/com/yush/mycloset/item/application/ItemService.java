@@ -22,9 +22,9 @@ public class ItemService {
         Category category = Category.valueOf(request.category());
         Item item = new Item(request.name(), category, clockHolder);
 
-        itemRepository.save(item);
+        Item savedItem = itemRepository.save(item);
 
-        return ItemCreateResponse.from(item);
+        return ItemCreateResponse.of(savedItem);
     }
 
     public void delete(Long id) {
