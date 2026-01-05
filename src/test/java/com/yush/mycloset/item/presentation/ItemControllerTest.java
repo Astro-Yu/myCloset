@@ -2,6 +2,7 @@ package com.yush.mycloset.item.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.yush.mycloset.common.DbCleaner;
 import com.yush.mycloset.common.TestClockHolder;
 import com.yush.mycloset.global.domain.ClockHolder;
 import com.yush.mycloset.item.domain.Category;
@@ -13,6 +14,7 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,9 +34,18 @@ class ItemControllerTest {
     @Autowired
     private ItemRepository itemRepository;
 
+    @Autowired
+    private DbCleaner dbCleaner;
+
     @BeforeEach
     void setUp() {
         RestAssured.port = port;
+        dbCleaner.clean();
+    }
+
+    @AfterEach
+    void down() {
+        dbCleaner.clean();
     }
 
     @Test
@@ -56,6 +67,27 @@ class ItemControllerTest {
                 .getList("data", ItemResponse.class);
 
         assertThat(responses).hasSize(3);
+    }
+
+    @Test
+    void getItemsByCategory() {
+        // given
+        Item itemTop = new Item("상의", Category.TOP, testClock);
+        Item itemBottom = new Item("하의", Category.BOTTOM, testClock);
+        Item itemShoes = new Item("신발", Category.SHOES, testClock);
+        itemRepository.saveAll(List.of(itemTop, itemShoes, itemBottom));
+
+        // when & then
+        List<ItemResponse> responses = RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .when().get("/api/v1/items?category=TOP")
+                .then().log().all()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .jsonPath()
+                .getList("data", ItemResponse.class);
+
+        assertThat(responses).hasSize(1);
     }
 
     @Test

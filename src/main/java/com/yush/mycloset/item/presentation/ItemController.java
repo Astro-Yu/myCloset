@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -27,6 +28,16 @@ public class ItemController {
     @GetMapping
     public ResponseEntity<SuccessResponse<List<ItemResponse>>> getItems() {
         List<ItemResponse> responses = itemService.getAllItems();
+        HttpStatus status = HttpStatus.OK;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));
+    }
+
+    @GetMapping(params = "category")
+    public ResponseEntity<SuccessResponse<List<ItemResponse>>> getItemsByCategory(
+            @RequestParam String category
+    ) {
+        List<ItemResponse> responses = itemService.getItemsByCategory(category);
         HttpStatus status = HttpStatus.OK;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));

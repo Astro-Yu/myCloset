@@ -31,10 +31,20 @@ public class ItemService {
                 .toList();
     }
 
+    // 추후에 특정 유저의 아이템을 검색하도록 변경해야함.
+    public List<ItemResponse> getItemsByCategory(String inputCategory) {
+        Category category = Category.from(inputCategory);
+
+        List<Item> items = itemRepository.findAllByCategory(category);
+
+        return items.stream()
+                .map(ItemResponse::of)
+                .toList();
+    }
 
     @Transactional
     public ItemCreateResponse createItem(ItemCreateRequest request) {
-        Category category = Category.valueOf(request.category());
+        Category category = Category.from(request.category());
         Item item = new Item(request.name(), category, clockHolder);
 
         Item savedItem = itemRepository.save(item);
