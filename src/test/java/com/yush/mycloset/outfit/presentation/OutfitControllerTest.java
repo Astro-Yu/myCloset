@@ -1,6 +1,7 @@
 package com.yush.mycloset.outfit.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 import com.yush.mycloset.common.DbCleaner;
 import com.yush.mycloset.common.TestClockHolder;
@@ -11,6 +12,7 @@ import com.yush.mycloset.item.infrastructure.ItemRepository;
 import com.yush.mycloset.outfit.domain.Outfit;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
+import com.yush.mycloset.outfit.dto.response.OutfitResponse;
 import com.yush.mycloset.outfit.infrastructure.OutfitRepository;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
@@ -29,15 +31,20 @@ import org.springframework.http.HttpStatus;
 class OutfitControllerTest {
 
     private final ClockHolder testClock = new TestClockHolder(LocalDateTime.now());
-    List<Long> itemIds;
+
     @LocalServerPort
     private int port;
+
     @Autowired
     private OutfitRepository outfitRepository;
+
     @Autowired
     private ItemRepository itemRepository;
+
     @Autowired
     private DbCleaner dbCleaner;
+
+    private List<Long> itemIds;
 
     @BeforeEach
     void setUp() {
@@ -80,5 +87,41 @@ class OutfitControllerTest {
         Outfit savedOutfit = outfitRepository.findById(outfitId).orElseThrow();
 
         assertThat(savedOutfit.getName()).isEqualTo("데이트룩");
+    }
+
+    @Test
+    void getOutfits() {
+        // given
+        OutfitCreateRequest request1 = new OutfitCreateRequest("데이트룩", itemIds);
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(request1)
+                .when().post("/api/v1/outfits")
+                .then().log().all()
+                .statusCode(HttpStatus.CREATED.value());
+
+        OutfitCreateRequest request2 = new OutfitCreateRequest("캐주얼룩", itemIds.subList(0, 1));
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(request2)
+                .when().post("/api/v1/outfits")
+                .then().log().all()
+                .statusCode(HttpStatus.CREATED.value());
+
+        // when
+        List<OutfitResponse> outfits = RestAssured.given().log().all()
+                .when().get("/api/v1/outfits")
+                .then().log().all()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .jsonPath()
+                .getList("data", OutfitResponse.class);
+
+        // then
+        assertAll(
+                () -> assertThat(outfits).hasSize(2),
+                () -> assertThat(outfits.stream().map(OutfitResponse::name))
+                        .containsExactlyInAnyOrder("데이트룩", "캐주얼룩")
+        );
     }
 }

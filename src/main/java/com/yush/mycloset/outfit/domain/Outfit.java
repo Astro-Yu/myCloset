@@ -26,11 +26,15 @@ public class Outfit extends BaseEntity {
 
     @OneToMany(mappedBy = "outfit", cascade = CascadeType.ALL, orphanRemoval = true)
     private final List<OutfitItem> outfitItems = new ArrayList<>();
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     @Column(nullable = false)
     private String name;
+    
+    private String imageUrl;
 
     public Outfit(String name, ClockHolder clockHolder) {
         validate(name);
@@ -47,7 +51,7 @@ public class Outfit extends BaseEntity {
             throw new IllegalArgumentException("이름은 비어있을 수 없습니다.");
         }
     }
-    
+
     public void updateOutfitItems(List<Long> itemIds) {
         List<OutfitItem> inputOutfitItems = itemIds.stream()
                 .map(itemId -> new OutfitItem(this, itemId))

@@ -4,9 +4,12 @@ import com.yush.mycloset.global.dto.response.SuccessResponse;
 import com.yush.mycloset.outfit.application.OutfitService;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
+import com.yush.mycloset.outfit.dto.response.OutfitResponse;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,5 +29,13 @@ public class OutfitController {
         HttpStatus status = HttpStatus.CREATED;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
+    }
+
+    @GetMapping
+    public ResponseEntity<SuccessResponse<List<OutfitResponse>>> getOutfits() {
+        List<OutfitResponse> responses = outfitService.getAllOutfits();
+        HttpStatus status = HttpStatus.OK;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));
     }
 }
