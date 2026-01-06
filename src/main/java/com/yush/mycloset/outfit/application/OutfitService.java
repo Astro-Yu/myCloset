@@ -65,5 +65,19 @@ public class OutfitService {
                 .toList();
     }
 
-    
+    public OutfitResponse getOutfit(Long id) {
+        Outfit outfit = outfitRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.OUTFIT_NOT_FOUND));
+
+        Set<Long> itemIds = outfit.getOutfitItems().stream()
+                .map(OutfitItem::getItemId)
+                .collect(Collectors.toSet());
+
+        List<Item> items = itemRepository.findAllById(itemIds);
+
+        Map<Long, Item> itemMap = items.stream()
+                .collect(Collectors.toMap(Item::getId, Function.identity()));
+
+        return OutfitResponse.of(outfit, itemMap);
+    }
 }

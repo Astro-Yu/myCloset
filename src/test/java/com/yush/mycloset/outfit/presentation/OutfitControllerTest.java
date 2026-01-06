@@ -124,4 +124,34 @@ class OutfitControllerTest {
                         .containsExactlyInAnyOrder("데이트룩", "캐주얼룩")
         );
     }
+
+    @Test
+    void getOutfit() {
+        // given
+        OutfitCreateRequest request = new OutfitCreateRequest("데이트룩", itemIds);
+        OutfitCreateResponse response = RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(request)
+                .when().post("/api/v1/outfits")
+                .then().log().all()
+                .statusCode(HttpStatus.CREATED.value())
+                .extract()
+                .jsonPath()
+                .getObject("data", OutfitCreateResponse.class);
+
+        // when
+        OutfitResponse outfitResponse = RestAssured.given().log().all()
+                .when().get("/api/v1/outfits/" + response.id())
+                .then().log().all()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .jsonPath()
+                .getObject("data", OutfitResponse.class);
+
+        // then
+        assertAll(
+                () -> assertThat(outfitResponse.name()).isEqualTo("데이트룩"),
+                () -> assertThat(outfitResponse.outfitItems()).hasSize(itemIds.size())
+        );
+    }
 }

@@ -12,7 +12,8 @@ public enum ErrorCode {
     ITEM_NOT_FOUND("I-002", "존재하지 않는 아이템입니다.", HttpStatus.NOT_FOUND),
 
     USER_NOT_FOUND("U-001", "존재하지 않는 유저입니다.", HttpStatus.NOT_FOUND),
-    ;
+
+    OUTFIT_NOT_FOUND("O-001", "존재하지 않는 코디입니다.", HttpStatus.NOT_FOUND);
 
     private final String code;
     private final String message;
