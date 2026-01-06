@@ -1,0 +1,30 @@
+package com.yush.mycloset.outfit.presentation;
+
+import com.yush.mycloset.global.dto.response.SuccessResponse;
+import com.yush.mycloset.outfit.application.OutfitService;
+import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
+import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("api/v1/outfits")
+@RequiredArgsConstructor
+public class OutfitController {
+
+    private final OutfitService outfitService;
+
+    @PostMapping
+    public ResponseEntity<SuccessResponse<OutfitCreateResponse>> createOutfit(
+            @RequestBody OutfitCreateRequest request) {
+        OutfitCreateResponse response = outfitService.createOutfit(request);
+        HttpStatus status = HttpStatus.CREATED;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
+    }
+}
