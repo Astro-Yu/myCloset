@@ -1,7 +1,7 @@
 package com.yush.mycloset.item.application;
 
 import com.yush.mycloset.global.domain.ClockHolder;
-import com.yush.mycloset.global.exception.CustomException;
+import com.yush.mycloset.global.exception.BusinessException;
 import com.yush.mycloset.global.exception.ErrorCode;
 import com.yush.mycloset.item.domain.Category;
 import com.yush.mycloset.item.domain.Item;
@@ -65,7 +65,7 @@ public class ItemService {
 
     @Transactional
     public void delete(Long id) {
-        Item item = itemRepository.findById(id).orElseThrow(() -> new CustomException(ErrorCode.ITEM_NOT_FOUND));
+        Item item = itemRepository.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.ITEM_NOT_FOUND));
 
         itemRepository.delete(item);
     }

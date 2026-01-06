@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Slf4j
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(value = CustomException.class)
-    public ResponseEntity<ErrorResponse> handleMomentException(CustomException exception) {
+    @ExceptionHandler(value = BusinessException.class)
+    public ResponseEntity<ErrorResponse> handleMomentException(BusinessException exception) {
         ErrorCode errorCode = exception.getErrorCode();
 
         ErrorResponse errorResponse = ErrorResponse.from(errorCode);
