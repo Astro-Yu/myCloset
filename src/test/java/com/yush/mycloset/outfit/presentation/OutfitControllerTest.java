@@ -30,7 +30,8 @@ import org.springframework.http.HttpStatus;
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class OutfitControllerTest {
 
-    private final ClockHolder testClock = new TestClockHolder(LocalDateTime.now());
+    @Autowired
+    private ClockHolder testClockHolder;
 
     @LocalServerPort
     private int port;
@@ -50,9 +51,9 @@ class OutfitControllerTest {
     void setUp() {
         RestAssured.port = port;
         dbCleaner.clean();
-        Item itemTop = new Item("상의", Category.TOP, testClock);
-        Item itemBottom = new Item("하의", Category.BOTTOM, testClock);
-        Item itemShoes = new Item("신발", Category.SHOES, testClock);
+        Item itemTop = new Item("상의", Category.TOP, testClockHolder);
+        Item itemBottom = new Item("하의", Category.BOTTOM, testClockHolder);
+        Item itemShoes = new Item("신발", Category.SHOES, testClockHolder);
         List<Item> items = itemRepository.saveAll(List.of(itemTop, itemShoes, itemBottom));
 
         itemIds = items.stream()
@@ -152,6 +153,34 @@ class OutfitControllerTest {
         assertAll(
                 () -> assertThat(outfitResponse.name()).isEqualTo("데이트룩"),
                 () -> assertThat(outfitResponse.outfitItems()).hasSize(itemIds.size())
+        );
+    }
+
+    @Test
+    void getRecentOutfits() {
+        // given
+
+        Outfit outfit1 = new Outfit("오래된 데이트룩", new TestClockHolder(LocalDateTime.now().minusDays(3)));
+        Outfit outfit2 = new Outfit("중간 캐주얼룩", new TestClockHolder(LocalDateTime.now().minusDays(2)));
+        Outfit outfit3 = new Outfit("최신 여행룩", new TestClockHolder(LocalDateTime.now().minusDays(1)));
+
+        outfitRepository.saveAll(List.of(outfit1, outfit2, outfit3));
+
+        // when
+        List<OutfitResponse> recentOutfits = RestAssured.given().log().all()
+                .queryParam("size", 2)
+                .when().get("/api/v1/outfits/recent")
+                .then().log().all()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .jsonPath()
+                .getList("data", OutfitResponse.class);
+
+        // then
+        assertAll(
+                () -> assertThat(recentOutfits).hasSize(2),
+                () -> assertThat(recentOutfits.get(0).name()).isEqualTo("최신 여행룩"),
+                () -> assertThat(recentOutfits.get(1).name()).isEqualTo("중간 캐주얼룩")
         );
     }
 }

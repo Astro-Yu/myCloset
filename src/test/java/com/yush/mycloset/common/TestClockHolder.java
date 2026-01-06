@@ -6,9 +6,13 @@ import java.time.LocalDateTime;
 
 public class TestClockHolder implements ClockHolder {
 
-    private final LocalDateTime time;
+    private LocalDateTime time;
 
     public TestClockHolder(LocalDateTime time) {
+        this.time = time;
+    }
+
+    public void setTime(LocalDateTime time) {
         this.time = time;
     }
 

@@ -17,6 +17,8 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,6 +67,7 @@ public class OutfitService {
                 .toList();
     }
 
+    // 추후에 유저 아이디를 받아서 특정 유저의 코디만 검색해야 함
     public OutfitResponse getOutfit(Long id) {
         Outfit outfit = outfitRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.OUTFIT_NOT_FOUND));
@@ -79,5 +82,22 @@ public class OutfitService {
                 .collect(Collectors.toMap(Item::getId, Function.identity()));
 
         return OutfitResponse.of(outfit, itemMap);
+    }
+
+    public List<OutfitResponse> getRecentOutfits(Pageable pageable) {
+        Page<Outfit> outfitPage = outfitRepository.findAll(pageable);
+        List<Outfit> outfits = outfitPage.getContent();
+
+        Set<Long> itemIds = outfits.stream()
+                .flatMap(o -> o.getOutfitItems().stream()) // 여기서 배치 로딩 발동
+                .map(OutfitItem::getItemId)
+                .collect(Collectors.toSet());
+
+        Map<Long, Item> itemMap = itemRepository.findAllById(itemIds).stream()
+                .collect(Collectors.toMap(Item::getId, Function.identity()));
+        
+        return outfits.stream()
+                .map(outfit -> OutfitResponse.of(outfit, itemMap))
+                .toList();
     }
 }
