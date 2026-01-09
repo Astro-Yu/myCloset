@@ -23,8 +23,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
 class ItemControllerTest {
 
     private final ClockHolder testClock = new TestClockHolder(LocalDateTime.now());
@@ -52,9 +54,9 @@ class ItemControllerTest {
     @Test
     void getItems() {
         // given
-        Item itemTop = new Item("상의", Category.TOP, testClock);
-        Item itemBottom = new Item("하의", Category.BOTTOM, testClock);
-        Item itemShoes = new Item("신발", Category.SHOES, testClock);
+        Item itemTop = new Item("상의", Category.TOP, null, null, null, null, testClock);
+        Item itemBottom = new Item("하의", Category.BOTTOM, null, null, null, null, testClock);
+        Item itemShoes = new Item("신발", Category.SHOES, null, null, null, null, testClock);
         itemRepository.saveAll(List.of(itemTop, itemShoes, itemBottom));
 
         // when & then
@@ -73,9 +75,9 @@ class ItemControllerTest {
     @Test
     void getItemsByCategory() {
         // given
-        Item itemTop = new Item("상의", Category.TOP, testClock);
-        Item itemBottom = new Item("하의", Category.BOTTOM, testClock);
-        Item itemShoes = new Item("신발", Category.SHOES, testClock);
+        Item itemTop = new Item("상의", Category.TOP, null, null, null, null, testClock);
+        Item itemBottom = new Item("하의", Category.BOTTOM, null, null, null, null, testClock);
+        Item itemShoes = new Item("신발", Category.SHOES, null, null, null, null, testClock);
         itemRepository.saveAll(List.of(itemTop, itemShoes, itemBottom));
 
         // when & then
@@ -99,9 +101,12 @@ class ItemControllerTest {
     @Test
     void getRecentItems() {
         // given
-        Item itemTop = new Item("상의", Category.TOP, new TestClockHolder(LocalDateTime.now().minusDays(3)));
-        Item itemBottom = new Item("하의", Category.BOTTOM, new TestClockHolder(LocalDateTime.now().minusDays(2)));
-        Item itemShoes = new Item("신발", Category.SHOES, new TestClockHolder(LocalDateTime.now().minusDays(1)));
+        Item itemTop = new Item("상의", Category.TOP, null, null, null, null,
+                new TestClockHolder(LocalDateTime.now().minusDays(3)));
+        Item itemBottom = new Item("하의", Category.BOTTOM, null, null, null, null,
+                new TestClockHolder(LocalDateTime.now().minusDays(2)));
+        Item itemShoes = new Item("신발", Category.SHOES, null, null, null, null,
+                new TestClockHolder(LocalDateTime.now().minusDays(1)));
         itemRepository.saveAll(List.of(itemTop, itemShoes, itemBottom));
 
         // when & then
@@ -128,7 +133,7 @@ class ItemControllerTest {
     @Test
     void createItem() {
         // given
-        ItemCreateRequest request = new ItemCreateRequest("무탠다드 니트", "TOP", "무탠다드");
+        ItemCreateRequest request = new ItemCreateRequest("무탠다드 니트", "TOP", null, null, null, null);
 
         // when & then
         RestAssured.given().log().all()
@@ -142,7 +147,7 @@ class ItemControllerTest {
     @Test
     void deleteItem() {
         // given
-        Item item = itemRepository.save(new Item("하하", Category.TOP, testClock));
+        Item item = itemRepository.save(new Item("하하", Category.TOP, null, null, null, null, testClock));
 
         // when & then
         RestAssured.given().log().all()

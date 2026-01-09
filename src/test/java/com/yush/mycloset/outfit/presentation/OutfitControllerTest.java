@@ -29,7 +29,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("test") // application-test.yml을 활성화
+@ActiveProfiles("test")
 class OutfitControllerTest {
 
     @Autowired
@@ -53,9 +53,9 @@ class OutfitControllerTest {
     void setUp() {
         RestAssured.port = port;
         dbCleaner.clean();
-        Item itemTop = new Item("상의", Category.TOP, testClockHolder);
-        Item itemBottom = new Item("하의", Category.BOTTOM, testClockHolder);
-        Item itemShoes = new Item("신발", Category.SHOES, testClockHolder);
+        Item itemTop = new Item("상의", Category.TOP, null, null, null, null, testClockHolder);
+        Item itemBottom = new Item("하의", Category.BOTTOM, null, null, null, null, testClockHolder);
+        Item itemShoes = new Item("신발", Category.SHOES, null, null, null, null, testClockHolder);
         List<Item> items = itemRepository.saveAll(List.of(itemTop, itemShoes, itemBottom));
 
         itemIds = items.stream()

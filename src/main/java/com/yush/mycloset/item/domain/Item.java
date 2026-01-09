@@ -44,10 +44,15 @@ public class Item extends BaseEntity {
 
     private LocalDate purchaseDate;
 
-    public Item(String name, Category category, ClockHolder clockHolder) {
+    public Item(String name, Category category, String imageUrl, Long price, String brand, LocalDate purchaseDate,
+                ClockHolder clockHolder) {
         validate(name, category);
         this.name = name;
         this.category = category;
+        this.imageUrl = imageUrl;
+        this.price = price;
+        this.brand = brand;
+        this.purchaseDate = purchaseDate;
         this.createdAt = clockHolder.now();
     }
 

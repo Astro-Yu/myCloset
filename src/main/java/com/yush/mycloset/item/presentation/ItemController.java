@@ -5,6 +5,7 @@ import com.yush.mycloset.item.application.ItemService;
 import com.yush.mycloset.item.dto.request.ItemCreateRequest;
 import com.yush.mycloset.item.dto.response.ItemCreateResponse;
 import com.yush.mycloset.item.dto.response.ItemResponse;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -57,7 +58,8 @@ public class ItemController {
     }
 
     @PostMapping
-    public ResponseEntity<SuccessResponse<ItemCreateResponse>> createItem(@RequestBody ItemCreateRequest request) {
+    public ResponseEntity<SuccessResponse<ItemCreateResponse>> createItem(
+            @RequestBody @Valid ItemCreateRequest request) {
         ItemCreateResponse response = itemService.createItem(request);
         HttpStatus status = HttpStatus.CREATED;
 

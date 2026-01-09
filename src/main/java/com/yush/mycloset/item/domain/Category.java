@@ -5,10 +5,10 @@ public enum Category {
     BOTTOM,
     SHOES,
     ACCESSORY;
-    
+
     public static Category from(String type) {
         if (type == null || type.isBlank()) {
-            return null; // 혹은 디폴트 값
+            return null;
         }
 
         try {

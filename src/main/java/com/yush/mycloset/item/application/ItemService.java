@@ -56,7 +56,8 @@ public class ItemService {
     @Transactional
     public ItemCreateResponse createItem(ItemCreateRequest request) {
         Category category = Category.from(request.category());
-        Item item = new Item(request.name(), category, clockHolder);
+        Item item = new Item(request.name(), category, request.imageUrl(), request.price(), request.brand(),
+                request.purchaseDate(), clockHolder);
 
         Item savedItem = itemRepository.save(item);
 
