@@ -40,7 +40,7 @@ public class OutfitService {
             throw new BusinessException(ErrorCode.ITEM_NOT_FOUND);
         }
 
-        Outfit outfit = new Outfit(request.name(), clockHolder);
+        Outfit outfit = new Outfit(request.name(), request.imageUrl(), clockHolder);
         Outfit savedOutfit = outfitRepository.save(outfit);
 
         savedOutfit.updateOutfitItems(requestedItemIds);
@@ -95,7 +95,7 @@ public class OutfitService {
 
         Map<Long, Item> itemMap = itemRepository.findAllById(itemIds).stream()
                 .collect(Collectors.toMap(Item::getId, Function.identity()));
-        
+
         return outfits.stream()
                 .map(outfit -> OutfitResponse.of(outfit, itemMap))
                 .toList();

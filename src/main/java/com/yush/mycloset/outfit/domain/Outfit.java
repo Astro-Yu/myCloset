@@ -33,12 +33,13 @@ public class Outfit extends BaseEntity {
 
     @Column(nullable = false)
     private String name;
-    
+
     private String imageUrl;
 
-    public Outfit(String name, ClockHolder clockHolder) {
+    public Outfit(String name, String imageUrl, ClockHolder clockHolder) {
         validate(name);
         this.name = name;
+        this.imageUrl = imageUrl;
         this.createdAt = clockHolder.now();
     }
 

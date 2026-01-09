@@ -71,7 +71,7 @@ class OutfitControllerTest {
     @Test
     void createOutfit() {
         // given
-        OutfitCreateRequest request = new OutfitCreateRequest("데이트룩", itemIds);
+        OutfitCreateRequest request = new OutfitCreateRequest("데이트룩", itemIds, null);
 
         // when
         OutfitCreateResponse response = RestAssured.given().log().all()
@@ -95,7 +95,7 @@ class OutfitControllerTest {
     @Test
     void getOutfits() {
         // given
-        OutfitCreateRequest request1 = new OutfitCreateRequest("데이트룩", itemIds);
+        OutfitCreateRequest request1 = new OutfitCreateRequest("데이트룩", itemIds, null);
         RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
                 .body(request1)
@@ -103,7 +103,7 @@ class OutfitControllerTest {
                 .then().log().all()
                 .statusCode(HttpStatus.CREATED.value());
 
-        OutfitCreateRequest request2 = new OutfitCreateRequest("캐주얼룩", itemIds.subList(0, 1));
+        OutfitCreateRequest request2 = new OutfitCreateRequest("캐주얼룩", itemIds.subList(0, 1), null);
         RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
                 .body(request2)
@@ -131,7 +131,7 @@ class OutfitControllerTest {
     @Test
     void getOutfit() {
         // given
-        OutfitCreateRequest request = new OutfitCreateRequest("데이트룩", itemIds);
+        OutfitCreateRequest request = new OutfitCreateRequest("데이트룩", itemIds, null);
         OutfitCreateResponse response = RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
                 .body(request)
@@ -162,9 +162,9 @@ class OutfitControllerTest {
     void getRecentOutfits() {
         // given
 
-        Outfit outfit1 = new Outfit("오래된 데이트룩", new TestClockHolder(LocalDateTime.now().minusDays(3)));
-        Outfit outfit2 = new Outfit("중간 캐주얼룩", new TestClockHolder(LocalDateTime.now().minusDays(2)));
-        Outfit outfit3 = new Outfit("최신 여행룩", new TestClockHolder(LocalDateTime.now().minusDays(1)));
+        Outfit outfit1 = new Outfit("오래된 데이트룩", null, new TestClockHolder(LocalDateTime.now().minusDays(3)));
+        Outfit outfit2 = new Outfit("중간 캐주얼룩", null, new TestClockHolder(LocalDateTime.now().minusDays(2)));
+        Outfit outfit3 = new Outfit("최신 여행룩", null, new TestClockHolder(LocalDateTime.now().minusDays(1)));
 
         outfitRepository.saveAll(List.of(outfit1, outfit2, outfit3));
 

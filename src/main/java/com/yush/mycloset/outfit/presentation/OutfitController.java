@@ -5,6 +5,7 @@ import com.yush.mycloset.outfit.application.OutfitService;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
 import com.yush.mycloset.outfit.dto.response.OutfitResponse;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -28,7 +29,7 @@ public class OutfitController {
 
     @PostMapping
     public ResponseEntity<SuccessResponse<OutfitCreateResponse>> createOutfit(
-            @RequestBody OutfitCreateRequest request) {
+            @RequestBody @Valid OutfitCreateRequest request) {
         OutfitCreateResponse response = outfitService.createOutfit(request);
         HttpStatus status = HttpStatus.CREATED;
 
