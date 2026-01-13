@@ -21,7 +21,7 @@ import lombok.ToString;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
-@ToString
+@ToString(exclude = "outfitItems")
 public class Outfit extends BaseEntity {
 
     @OneToMany(mappedBy = "outfit", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -53,11 +53,16 @@ public class Outfit extends BaseEntity {
         }
     }
 
-    public void updateOutfitItems(List<Long> itemIds) {
+    public void addOutfitItems(List<Long> itemIds) {
         List<OutfitItem> inputOutfitItems = itemIds.stream()
                 .map(itemId -> new OutfitItem(this, itemId))
                 .toList();
 
         outfitItems.addAll(inputOutfitItems);
+    }
+
+    // TODO: N+1 문제 가능성 있음
+    public void clearAllItems() {
+        outfitItems.clear();
     }
 }

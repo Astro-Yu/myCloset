@@ -16,6 +16,7 @@ import com.yush.mycloset.outfit.dto.response.OutfitResponse;
 import com.yush.mycloset.outfit.infrastructure.OutfitRepository;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -43,6 +44,9 @@ class OutfitControllerTest {
 
     @Autowired
     private ItemRepository itemRepository;
+
+    @Autowired
+    private EntityManager em;
 
     @Autowired
     private DbCleaner dbCleaner;
@@ -161,7 +165,6 @@ class OutfitControllerTest {
     @Test
     void getRecentOutfits() {
         // given
-
         Outfit outfit1 = new Outfit("오래된 데이트룩", null, new TestClockHolder(LocalDateTime.now().minusDays(3)));
         Outfit outfit2 = new Outfit("중간 캐주얼룩", null, new TestClockHolder(LocalDateTime.now().minusDays(2)));
         Outfit outfit3 = new Outfit("최신 여행룩", null, new TestClockHolder(LocalDateTime.now().minusDays(1)));
@@ -183,6 +186,39 @@ class OutfitControllerTest {
                 () -> assertThat(recentOutfits).hasSize(2),
                 () -> assertThat(recentOutfits.get(0).name()).isEqualTo("최신 여행룩"),
                 () -> assertThat(recentOutfits.get(1).name()).isEqualTo("중간 캐주얼룩")
+        );
+    }
+
+    @Test
+    void deleteOutfit() {
+        // given
+        OutfitCreateRequest request = new OutfitCreateRequest("데이트룩", itemIds, null);
+        OutfitCreateResponse response = RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(request)
+                .when().post("/api/v1/outfits")
+                .then().log().all()
+                .statusCode(HttpStatus.CREATED.value())
+                .extract()
+                .jsonPath()
+                .getObject("data", OutfitCreateResponse.class);
+
+        // when & then
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .when().delete("/api/v1/outfits/" + response.id())
+                .then().log().all()
+                .statusCode(HttpStatus.NO_CONTENT.value());
+
+        String jpql = "SELECT count(oi) FROM outfit_items oi WHERE oi.outfit.id = :outfitId";
+
+        Long count = em.createQuery(jpql, Long.class)
+                .setParameter("outfitId", response.id())
+                .getSingleResult();
+
+        assertAll(
+                () -> assertThat(outfitRepository.findById(response.id())).isEmpty(),
+                () -> assertThat(count).as("부모가 삭제되면 자식 아이템들도 모두 삭제되어야 한다").isEqualTo(0L)
         );
     }
 }

@@ -43,7 +43,7 @@ public class OutfitService {
         Outfit outfit = new Outfit(request.name(), request.imageUrl(), clockHolder);
         Outfit savedOutfit = outfitRepository.save(outfit);
 
-        savedOutfit.updateOutfitItems(requestedItemIds);
+        savedOutfit.addOutfitItems(requestedItemIds);
 
         return OutfitCreateResponse.from(savedOutfit);
     }
@@ -99,5 +99,14 @@ public class OutfitService {
         return outfits.stream()
                 .map(outfit -> OutfitResponse.of(outfit, itemMap))
                 .toList();
+    }
+
+    @Transactional
+    public void deleteOutfit(Long id) {
+        Outfit outfit = outfitRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.OUTFIT_NOT_FOUND));
+
+        outfit.clearAllItems();
+        outfitRepository.deleteById(id);
     }
 }
