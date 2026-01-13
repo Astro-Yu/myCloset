@@ -61,6 +61,15 @@ public class Outfit extends BaseEntity {
         outfitItems.addAll(inputOutfitItems);
     }
 
+    public void deleteOutfitItem(Long itemId) {
+        outfitItems.removeIf(outfitItem -> outfitItem.getItemId().equals(itemId));
+    }
+
+    public boolean hasOutfitItem(Long itemId) {
+        return outfitItems.stream()
+                .anyMatch(outfitItem -> outfitItem.getItemId().equals(itemId));
+    }
+
     // TODO: N+1 문제 가능성 있음
     public void clearAllItems() {
         outfitItems.clear();

@@ -4,6 +4,7 @@ import com.yush.mycloset.global.domain.BaseEntity;
 import com.yush.mycloset.global.domain.ClockHolder;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -33,7 +34,7 @@ public class Item extends BaseEntity {
     private String name;
 
     @Column(nullable = false)
-    @Enumerated
+    @Enumerated(EnumType.STRING)
     private Category category;
 
     private String imageUrl;

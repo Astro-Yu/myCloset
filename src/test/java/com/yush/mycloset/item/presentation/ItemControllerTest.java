@@ -11,6 +11,8 @@ import com.yush.mycloset.item.domain.Item;
 import com.yush.mycloset.item.dto.request.ItemCreateRequest;
 import com.yush.mycloset.item.dto.response.ItemResponse;
 import com.yush.mycloset.item.infrastructure.ItemRepository;
+import com.yush.mycloset.outfit.domain.Outfit;
+import com.yush.mycloset.outfit.infrastructure.OutfitRepository;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import java.time.LocalDateTime;
@@ -36,6 +38,9 @@ class ItemControllerTest {
 
     @Autowired
     private ItemRepository itemRepository;
+
+    @Autowired
+    private OutfitRepository outfitRepository;
 
     @Autowired
     private DbCleaner dbCleaner;
@@ -155,5 +160,25 @@ class ItemControllerTest {
                 .when().delete("/api/v1/items/" + item.getId())
                 .then().log().all()
                 .statusCode(HttpStatus.NO_CONTENT.value());
+    }
+
+    @Test
+    void deleteItem_AlsoDeleteOutfitItem() {
+        // given
+        Item item = itemRepository.save(new Item("하하", Category.TOP, null, null, null, null, testClock));
+        Outfit outfit = new Outfit("OOTD", null, testClock);
+        outfit.addOutfitItems(List.of(item.getId()));
+        outfitRepository.save(outfit);
+
+        // when
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .when().delete("/api/v1/items/" + item.getId())
+                .then().log().all()
+                .statusCode(HttpStatus.NO_CONTENT.value());
+
+        // then
+        Outfit savedOutfit = outfitRepository.findByIdWithOutfitItems(outfit.getId()).orElseThrow();
+        assertThat(savedOutfit.hasOutfitItem(item.getId())).isFalse();
     }
 }

@@ -109,4 +109,8 @@ public class OutfitService {
         outfit.clearAllItems();
         outfitRepository.deleteById(id);
     }
+
+    public void deleteOutfitItem(Long itemId) {
+        
+    }
 }
