@@ -1,0 +1,33 @@
+package com.yush.mycloset.user.application;
+
+import com.yush.mycloset.global.domain.ClockHolder;
+import com.yush.mycloset.user.domain.User;
+import com.yush.mycloset.user.dto.request.UserCreateRequest;
+import com.yush.mycloset.user.dto.response.UserCreateResponse;
+import com.yush.mycloset.user.infrastructure.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final ClockHolder clockHolder;
+    private final PasswordEncoder passwordEncoder;
+
+    @Transactional
+    public UserCreateResponse addUser(UserCreateRequest request) {
+        // TODO: 유저 이메일 중복 체크
+
+        String encodedPassword = passwordEncoder.encode(request.password());
+        User user = new User(request.nickname(), request.email(), encodedPassword, clockHolder);
+
+        User savedUser = userRepository.save(user);
+
+        return UserCreateResponse.from(savedUser);
+    }
+}
