@@ -15,7 +15,10 @@ public enum ErrorCode {
 
     OUTFIT_NOT_FOUND("O-001", "존재하지 않는 코디입니다.", HttpStatus.NOT_FOUND),
 
-    PASSWORD_NOT_MATCH("A-001", "비밀번호가 일치하지 않습니다.", HttpStatus.UNAUTHORIZED);
+    PASSWORD_NOT_MATCH("A-001", "비밀번호가 일치하지 않습니다.", HttpStatus.UNAUTHORIZED),
+    TOKEN_EXPIRED("A-002", "토큰이 만료되었습니다.", HttpStatus.UNAUTHORIZED),
+    INVALID_TOKEN("A-003", "유효하지 않은 토큰입니다.", HttpStatus.UNAUTHORIZED),
+    UNAUTHORIZED("A-004", "인증이 필요합니다.", HttpStatus.UNAUTHORIZED);
 
     private final String code;
     private final String message;

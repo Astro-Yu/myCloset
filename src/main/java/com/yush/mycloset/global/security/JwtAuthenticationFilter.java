@@ -1,5 +1,9 @@
 package com.yush.mycloset.global.security;
 
+import com.yush.mycloset.global.exception.ErrorCode;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.MalformedJwtException;
+import io.jsonwebtoken.security.SignatureException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,12 +27,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = resolveToken(request);
 
-        if (token != null && jwtProvider.validateToken(token)) {
-            String username = jwtProvider.getUsername(token);
-            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+        try {
+            if (token != null && jwtProvider.validateToken(token)) {
+                String username = jwtProvider.getUsername(token);
+                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
-            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(userDetails, null,
-                    userDetails.getAuthorities());
+                UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(userDetails, null,
+                        userDetails.getAuthorities());
+            }
+        } catch (ExpiredJwtException e) {
+            request.setAttribute("exception", ErrorCode.TOKEN_EXPIRED);
+        } catch (MalformedJwtException | SignatureException e) {
+            request.setAttribute("exception", ErrorCode.INVALID_TOKEN);
+        } catch (Exception e) {
+            request.setAttribute("exception", ErrorCode.UNAUTHORIZED);
         }
 
         filterChain.doFilter(request, response);
