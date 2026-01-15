@@ -13,7 +13,9 @@ public enum ErrorCode {
 
     USER_NOT_FOUND("U-001", "존재하지 않는 유저입니다.", HttpStatus.NOT_FOUND),
 
-    OUTFIT_NOT_FOUND("O-001", "존재하지 않는 코디입니다.", HttpStatus.NOT_FOUND);
+    OUTFIT_NOT_FOUND("O-001", "존재하지 않는 코디입니다.", HttpStatus.NOT_FOUND),
+
+    PASSWORD_NOT_MATCH("A-001", "비밀번호가 일치하지 않습니다.", HttpStatus.UNAUTHORIZED);
 
     private final String code;
     private final String message;

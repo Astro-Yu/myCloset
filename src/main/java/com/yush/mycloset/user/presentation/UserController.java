@@ -4,6 +4,7 @@ import com.yush.mycloset.global.dto.response.SuccessResponse;
 import com.yush.mycloset.user.application.UserService;
 import com.yush.mycloset.user.dto.request.UserCreateRequest;
 import com.yush.mycloset.user.dto.response.UserCreateResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +21,8 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping
-    public ResponseEntity<SuccessResponse<UserCreateResponse>> createUser(@RequestBody UserCreateRequest request) {
+    public ResponseEntity<SuccessResponse<UserCreateResponse>> createUser(
+            @Valid @RequestBody UserCreateRequest request) {
         UserCreateResponse response = userService.addUser(request);
         HttpStatus status = HttpStatus.CREATED;
 
