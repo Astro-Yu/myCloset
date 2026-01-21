@@ -1,6 +1,8 @@
 package com.yush.mycloset.user.application;
 
 import com.yush.mycloset.global.domain.ClockHolder;
+import com.yush.mycloset.global.exception.BusinessException;
+import com.yush.mycloset.global.exception.ErrorCode;
 import com.yush.mycloset.user.domain.User;
 import com.yush.mycloset.user.dto.request.UserCreateRequest;
 import com.yush.mycloset.user.dto.response.UserCreateResponse;
@@ -29,5 +31,12 @@ public class UserService {
         User savedUser = userRepository.save(user);
 
         return UserCreateResponse.from(savedUser);
+    }
+
+    @Transactional
+    public void withdraw(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        userRepository.delete(user);
     }
 }

@@ -21,7 +21,7 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/login")
-    public ResponseEntity<SuccessResponse<TokenResponse>> createUser(
+    public ResponseEntity<SuccessResponse<TokenResponse>> login(
             @Valid @RequestBody LoginRequest request) {
 
         TokenResponse response = authService.login(request);
