@@ -63,7 +63,7 @@ public class Item extends BaseEntity {
     }
 
     private void validateName(String name) {
-        if (name.isBlank()) {
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("이름은 비어있을 수 없습니다.");
         }
     }
