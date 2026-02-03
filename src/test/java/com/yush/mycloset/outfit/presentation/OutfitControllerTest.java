@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import com.yush.mycloset.common.DbCleaner;
 import com.yush.mycloset.common.TestClockHolder;
 import com.yush.mycloset.global.domain.ClockHolder;
+import com.yush.mycloset.global.security.JwtProvider;
 import com.yush.mycloset.item.domain.Category;
 import com.yush.mycloset.item.domain.Item;
 import com.yush.mycloset.item.infrastructure.ItemRepository;
@@ -14,6 +15,8 @@ import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
 import com.yush.mycloset.outfit.dto.response.OutfitResponse;
 import com.yush.mycloset.outfit.infrastructure.OutfitRepository;
+import com.yush.mycloset.user.domain.User;
+import com.yush.mycloset.user.infrastructure.UserRepository;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import jakarta.persistence.EntityManager;
@@ -33,18 +36,20 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles("test")
 class OutfitControllerTest {
 
+    private final ClockHolder testClock = new TestClockHolder(LocalDateTime.now());
+
+    @Autowired
+    JwtProvider jwtProvider;
     @Autowired
     private ClockHolder testClockHolder;
-
     @LocalServerPort
     private int port;
-
     @Autowired
     private OutfitRepository outfitRepository;
-
     @Autowired
     private ItemRepository itemRepository;
-
+    @Autowired
+    private UserRepository userRepository;
     @Autowired
     private EntityManager em;
 
@@ -52,14 +57,20 @@ class OutfitControllerTest {
     private DbCleaner dbCleaner;
 
     private List<Long> itemIds;
+    private User user;
+    private String accessToken;
 
     @BeforeEach
     void setUp() {
         RestAssured.port = port;
         dbCleaner.clean();
-        Item itemTop = new Item("상의", Category.TOP, null, null, null, null, testClockHolder);
-        Item itemBottom = new Item("하의", Category.BOTTOM, null, null, null, null, testClockHolder);
-        Item itemShoes = new Item("신발", Category.SHOES, null, null, null, null, testClockHolder);
+
+        user = userRepository.save(new User("유저1", "user@gmail.com", "1234!", testClock));
+        accessToken = jwtProvider.createToken(user.getId(), user.getEmail());
+
+        Item itemTop = new Item("상의", Category.TOP, null, null, null, null, testClockHolder, user.getId());
+        Item itemBottom = new Item("하의", Category.BOTTOM, null, null, null, null, testClockHolder, user.getId());
+        Item itemShoes = new Item("신발", Category.SHOES, null, null, null, null, testClockHolder, user.getId());
         List<Item> items = itemRepository.saveAll(List.of(itemTop, itemShoes, itemBottom));
 
         itemIds = items.stream()
@@ -73,13 +84,14 @@ class OutfitControllerTest {
     }
 
     @Test
-    void createOutfit() {
+    void 코디를_생성한다() {
         // given
         OutfitCreateRequest request = new OutfitCreateRequest("데이트룩", itemIds, null);
 
         // when
         OutfitCreateResponse response = RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
                 .body(request)
                 .when().post("/api/v1/outfits")
                 .then().log().all()
@@ -97,11 +109,12 @@ class OutfitControllerTest {
     }
 
     @Test
-    void getOutfits() {
+    void 특정_유저의_모든_코디를_가져온다() {
         // given
         OutfitCreateRequest request1 = new OutfitCreateRequest("데이트룩", itemIds, null);
         RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
                 .body(request1)
                 .when().post("/api/v1/outfits")
                 .then().log().all()
@@ -110,6 +123,7 @@ class OutfitControllerTest {
         OutfitCreateRequest request2 = new OutfitCreateRequest("캐주얼룩", itemIds.subList(0, 1), null);
         RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
                 .body(request2)
                 .when().post("/api/v1/outfits")
                 .then().log().all()
@@ -117,6 +131,7 @@ class OutfitControllerTest {
 
         // when
         List<OutfitResponse> outfits = RestAssured.given().log().all()
+                .header("Authorization", "Bearer " + accessToken)
                 .when().get("/api/v1/outfits")
                 .then().log().all()
                 .statusCode(HttpStatus.OK.value())
@@ -133,11 +148,12 @@ class OutfitControllerTest {
     }
 
     @Test
-    void getOutfit() {
+    void 특정_ID의_코디를_가져온다() {
         // given
         OutfitCreateRequest request = new OutfitCreateRequest("데이트룩", itemIds, null);
         OutfitCreateResponse response = RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
                 .body(request)
                 .when().post("/api/v1/outfits")
                 .then().log().all()
@@ -148,6 +164,7 @@ class OutfitControllerTest {
 
         // when
         OutfitResponse outfitResponse = RestAssured.given().log().all()
+                .header("Authorization", "Bearer " + accessToken)
                 .when().get("/api/v1/outfits/" + response.id())
                 .then().log().all()
                 .statusCode(HttpStatus.OK.value())
@@ -163,16 +180,20 @@ class OutfitControllerTest {
     }
 
     @Test
-    void getRecentOutfits() {
+    void 특정_유저의_최근_코디를_가져온다() {
         // given
-        Outfit outfit1 = new Outfit("오래된 데이트룩", null, new TestClockHolder(LocalDateTime.now().minusDays(3)));
-        Outfit outfit2 = new Outfit("중간 캐주얼룩", null, new TestClockHolder(LocalDateTime.now().minusDays(2)));
-        Outfit outfit3 = new Outfit("최신 여행룩", null, new TestClockHolder(LocalDateTime.now().minusDays(1)));
+        Outfit outfit1 = new Outfit("오래된 데이트룩", user.getId(), null,
+                new TestClockHolder(LocalDateTime.now().minusDays(3)));
+        Outfit outfit2 = new Outfit("중간 캐주얼룩", user.getId(), null,
+                new TestClockHolder(LocalDateTime.now().minusDays(2)));
+        Outfit outfit3 = new Outfit("최신 여행룩", user.getId(), null,
+                new TestClockHolder(LocalDateTime.now().minusDays(1)));
 
         outfitRepository.saveAll(List.of(outfit1, outfit2, outfit3));
 
         // when
         List<OutfitResponse> recentOutfits = RestAssured.given().log().all()
+                .header("Authorization", "Bearer " + accessToken)
                 .queryParam("size", 2)
                 .when().get("/api/v1/outfits/recent")
                 .then().log().all()
@@ -190,11 +211,12 @@ class OutfitControllerTest {
     }
 
     @Test
-    void deleteOutfit() {
+    void 코디를_삭제한다() {
         // given
         OutfitCreateRequest request = new OutfitCreateRequest("데이트룩", itemIds, null);
         OutfitCreateResponse response = RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
                 .body(request)
                 .when().post("/api/v1/outfits")
                 .then().log().all()
@@ -206,6 +228,7 @@ class OutfitControllerTest {
         // when & then
         RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
                 .when().delete("/api/v1/outfits/" + response.id())
                 .then().log().all()
                 .statusCode(HttpStatus.NO_CONTENT.value());

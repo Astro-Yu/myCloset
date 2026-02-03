@@ -32,7 +32,7 @@ public class OutfitService {
     private final ClockHolder clockHolder;
 
     @Transactional
-    public OutfitCreateResponse createOutfit(OutfitCreateRequest request) {
+    public OutfitCreateResponse createOutfit(OutfitCreateRequest request, Long userId) {
         List<Long> requestedItemIds = request.itemIds();
         List<Item> foundItems = itemRepository.findAllById(requestedItemIds);
 
@@ -40,7 +40,7 @@ public class OutfitService {
             throw new BusinessException(ErrorCode.ITEM_NOT_FOUND);
         }
 
-        Outfit outfit = new Outfit(request.name(), request.imageUrl(), clockHolder);
+        Outfit outfit = new Outfit(request.name(), userId, request.imageUrl(), clockHolder);
         Outfit savedOutfit = outfitRepository.save(outfit);
 
         savedOutfit.addOutfitItems(requestedItemIds);
@@ -48,9 +48,8 @@ public class OutfitService {
         return OutfitCreateResponse.from(savedOutfit);
     }
 
-    // 추후에 유저 아이디를 받아서 특정 유저의 코디만 검색해야 함
-    public List<OutfitResponse> getAllOutfits() {
-        List<Outfit> outfits = outfitRepository.findAllWithOutfitItems();
+    public List<OutfitResponse> getAllOutfits(Long userId) {
+        List<Outfit> outfits = outfitRepository.findAllWithOutfitItems(userId);
 
         Set<Long> itemIds = outfits.stream().
                 flatMap(outfit -> outfit.getOutfitItems().stream())
@@ -67,7 +66,6 @@ public class OutfitService {
                 .toList();
     }
 
-    // 추후에 유저 아이디를 받아서 특정 유저의 코디만 검색해야 함
     public OutfitResponse getOutfit(Long id) {
         Outfit outfit = outfitRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.OUTFIT_NOT_FOUND));
@@ -84,12 +82,12 @@ public class OutfitService {
         return OutfitResponse.of(outfit, itemMap);
     }
 
-    public List<OutfitResponse> getRecentOutfits(Pageable pageable) {
-        Page<Outfit> outfitPage = outfitRepository.findAll(pageable);
+    public List<OutfitResponse> getRecentOutfits(Pageable pageable, Long userId) {
+        Page<Outfit> outfitPage = outfitRepository.findByUserId(userId, pageable);
         List<Outfit> outfits = outfitPage.getContent();
 
         Set<Long> itemIds = outfits.stream()
-                .flatMap(o -> o.getOutfitItems().stream()) // 여기서 배치 로딩 발동
+                .flatMap(o -> o.getOutfitItems().stream())
                 .map(OutfitItem::getItemId)
                 .collect(Collectors.toSet());
 
@@ -110,7 +108,9 @@ public class OutfitService {
         outfitRepository.deleteById(id);
     }
 
+    // 소프트 딜리트 필요없을듯?
+    @Transactional
     public void deleteOutfitItem(Long itemId) {
-        
+
     }
 }

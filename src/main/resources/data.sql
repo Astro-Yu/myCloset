@@ -3,7 +3,7 @@ FROM outfit_items;
 DELETE
 FROM items;
 DELETE
-FROM outfit;
+FROM outfits;
 DELETE
 FROM tag;
 
@@ -52,7 +52,7 @@ VALUES ('Leather Belt', 'ACCESSORY', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), N
        ('Watch', 'ACCESSORY', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
 
 -- Insert Outfits
-INSERT INTO outfit (name, created_at, updated_at, deleted_at)
+INSERT INTO outfits (name, created_at, updated_at, deleted_at)
 VALUES ('Casual Summer Look', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
 
 -- Link Items to Outfit

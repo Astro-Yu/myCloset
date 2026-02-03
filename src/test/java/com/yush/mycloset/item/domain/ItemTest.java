@@ -30,7 +30,7 @@ class ItemTest {
         LocalDate purchaseDate = LocalDate.of(2026, 1, 1);
 
         // when
-        Item item = new Item(name, category, imageUrl, price, brand, purchaseDate, testClock);
+        Item item = new Item(name, category, imageUrl, price, brand, purchaseDate, testClock, 1L);
 
         // then
         assertAll(
@@ -48,7 +48,7 @@ class ItemTest {
     @ValueSource(strings = {" ", "\t", "\n"})
     void 아이템_이름이_비어있는_경우_예외가_발생한다(String name) {
         // when & then
-        assertThatThrownBy(() -> new Item(name, Category.TOP, null, null, null, null, testClock))
+        assertThatThrownBy(() -> new Item(name, Category.TOP, null, null, null, null, testClock, 1L))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("이름은 비어있을 수 없습니다.");
     }
@@ -56,7 +56,7 @@ class ItemTest {
     @Test
     void 아이템_카테고리가_null인_경우_예외가_발생한다() {
         // when & then
-        assertThatThrownBy(() -> new Item("상의", null, null, null, null, null, testClock))
+        assertThatThrownBy(() -> new Item("상의", null, null, null, null, null, testClock, 1L))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("카테고리는 비어있을 수 없습니다.");
     }
@@ -64,7 +64,7 @@ class ItemTest {
     @Test
     void 아이템의_브랜드를_수정한다() {
         // given
-        Item item = new Item("상의", Category.TOP, null, null, "구찌", null, testClock);
+        Item item = new Item("상의", Category.TOP, null, null, "구찌", null, testClock, 1L);
         String newBrand = "샤넬";
 
         // when
@@ -77,7 +77,7 @@ class ItemTest {
     @Test
     void 아이템의_구매일을_수정한다() {
         // given
-        Item item = new Item("상의", Category.TOP, null, null, null, LocalDate.of(2025, 1, 1), testClock);
+        Item item = new Item("상의", Category.TOP, null, null, null, LocalDate.of(2025, 1, 1), testClock, 1L);
         LocalDate newPurchaseDate = LocalDate.of(2026, 1, 1);
 
         // when
@@ -90,7 +90,7 @@ class ItemTest {
     @Test
     void 아이템의_가격을_수정한다() {
         // given
-        Item item = new Item("상의", Category.TOP, null, 10000L, null, null, testClock);
+        Item item = new Item("상의", Category.TOP, null, 10000L, null, null, testClock, 1L);
         Long newPrice = 20000L;
 
         // when
@@ -103,7 +103,7 @@ class ItemTest {
     @Test
     void 아이템의_이미지를_수정한다() {
         // given
-        Item item = new Item("상의", Category.TOP, "old-image.jpg", null, null, null, testClock);
+        Item item = new Item("상의", Category.TOP, "old-image.jpg", null, null, null, testClock, 1L);
         String newImageUrl = "new-image.jpg";
 
         // when

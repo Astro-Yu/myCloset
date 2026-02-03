@@ -17,7 +17,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
-@Entity
+@Entity(name = "outfits")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
@@ -34,11 +34,15 @@ public class Outfit extends BaseEntity {
     @Column(nullable = false)
     private String name;
 
+    @Column(nullable = false)
+    private Long userId;
+
     private String imageUrl;
 
-    public Outfit(String name, String imageUrl, ClockHolder clockHolder) {
+    public Outfit(String name, Long userId, String imageUrl, ClockHolder clockHolder) {
         validate(name);
         this.name = name;
+        this.userId = userId;
         this.imageUrl = imageUrl;
         this.createdAt = clockHolder.now();
     }

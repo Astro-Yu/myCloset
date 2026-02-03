@@ -27,15 +27,15 @@ public class Item extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-//    @Column(nullable = false)
-//    private Long userId;
-
     @Column(nullable = false)
     private String name;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Category category;
+
+    @Column(nullable = false)
+    private Long userId;
 
     private String imageUrl;
 
@@ -46,10 +46,11 @@ public class Item extends BaseEntity {
     private LocalDate purchaseDate;
 
     public Item(String name, Category category, String imageUrl, Long price, String brand, LocalDate purchaseDate,
-                ClockHolder clockHolder) {
+                ClockHolder clockHolder, Long userId) {
         validate(name, category);
         this.name = name;
         this.category = category;
+        this.userId = userId;
         this.imageUrl = imageUrl;
         this.price = price;
         this.brand = brand;

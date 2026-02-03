@@ -27,29 +27,25 @@ public class ItemService {
     private final ClockHolder clockHolder;
     private final ApplicationEventPublisher eventPublisher;
 
-    // 추후에 특정 유저의 모든 아이템을 검색하도록 변경해야함.
-    public List<ItemResponse> getAllItems() {
-        List<Item> items = itemRepository.findAll();
-
+    public List<ItemResponse> getAllItems(Long userId) {
+        List<Item> items = itemRepository.findByUserId(userId);
+        
         return items.stream()
                 .map(ItemResponse::of)
                 .toList();
     }
 
-    // 추후에 특정 유저의 아이템을 검색하도록 변경해야함.
-    public List<ItemResponse> getItemsByCategory(String inputCategory) {
+    public List<ItemResponse> getItemsByCategory(String inputCategory, Long userId) {
         Category category = Category.from(inputCategory);
-
-        List<Item> items = itemRepository.findAllByCategory(category);
+        List<Item> items = itemRepository.findAllByCategoryAndUserId(category, userId);
 
         return items.stream()
                 .map(ItemResponse::of)
                 .toList();
     }
 
-    // 추후에 특정 유저의 아이템을 검색하도록 변경해야함.
-    public List<ItemResponse> getRecentItems(Pageable pageable) {
-        Page<Item> items = itemRepository.findAll(pageable);
+    public List<ItemResponse> getRecentItems(Pageable pageable, Long userId) {
+        Page<Item> items = itemRepository.findByUserId(userId, pageable);
 
         return items.getContent().stream()
                 .map(ItemResponse::of)
@@ -57,10 +53,10 @@ public class ItemService {
     }
 
     @Transactional
-    public ItemCreateResponse createItem(ItemCreateRequest request) {
+    public ItemCreateResponse createItem(ItemCreateRequest request, Long userId) {
         Category category = Category.from(request.category());
         Item item = new Item(request.name(), category, request.imageUrl(), request.price(), request.brand(),
-                request.purchaseDate(), clockHolder);
+                request.purchaseDate(), clockHolder, userId);
 
         Item savedItem = itemRepository.save(item);
 
@@ -73,10 +69,5 @@ public class ItemService {
 
         itemRepository.delete(item);
         eventPublisher.publishEvent(new ItemDeleteEvent(item.getId()));
-    }
-
-    @Transactional
-    public void deleteOutfitItem(Long itemId) {
-        
     }
 }

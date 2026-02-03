@@ -8,7 +8,6 @@ import com.yush.mycloset.common.TestClockHolder;
 import com.yush.mycloset.global.domain.ClockHolder;
 import java.time.LocalDateTime;
 import java.util.List;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -26,7 +25,7 @@ class OutfitTest {
         String imageUrl = "https://example.com/image.jpg";
 
         // when
-        Outfit outfit = new Outfit(name, imageUrl, clockHolder);
+        Outfit outfit = new Outfit(name, 1L, imageUrl, clockHolder);
 
         // then
         assertAll(
@@ -40,7 +39,7 @@ class OutfitTest {
     @ValueSource(strings = {"", " "})
     void 이름이_비어있거나_공백이면_예외가_발생한다(String invalidName) {
         // when & then
-        assertThatThrownBy(() -> new Outfit(invalidName, "url", clockHolder))
+        assertThatThrownBy(() -> new Outfit(invalidName, 1L, "url", clockHolder))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("이름은 비어있을 수 없습니다.");
     }
@@ -48,7 +47,7 @@ class OutfitTest {
     @Test
     void 코디에_아이템을_추가한다() {
         // given
-        Outfit outfit = new Outfit("OOTD", null, clockHolder);
+        Outfit outfit = new Outfit("OOTD", 1L, null, clockHolder);
         List<Long> itemIds = List.of(1L, 2L, 3L);
 
         // when
@@ -66,7 +65,7 @@ class OutfitTest {
     @Test
     void 코디에서_특정_아이템을_삭제한다() {
         // given
-        Outfit outfit = new Outfit("OOTD", null, clockHolder);
+        Outfit outfit = new Outfit("OOTD", 1L, null, clockHolder);
         outfit.addOutfitItems(List.of(1L, 2L));
 
         // when
@@ -82,7 +81,7 @@ class OutfitTest {
     @Test
     void 존재하지_않는_아이템을_삭제해도_예외가_발생하지_않는다() {
         // given
-        Outfit outfit = new Outfit("OOTD", null, clockHolder);
+        Outfit outfit = new Outfit("OOTD", 1L, null, clockHolder);
         outfit.addOutfitItems(List.of(1L));
 
         // when
@@ -95,7 +94,7 @@ class OutfitTest {
     @Test
     void 코디에_아이템이_포함되어_있는지_확인한다() {
         // given
-        Outfit outfit = new Outfit("출근룩", null, clockHolder);
+        Outfit outfit = new Outfit("출근룩", 1L, null, clockHolder);
         outfit.addOutfitItems(List.of(10L));
 
         // when & then
@@ -108,7 +107,7 @@ class OutfitTest {
     @Test
     void 코디의_모든_아이템을_삭제한다() {
         // given
-        Outfit outfit = new Outfit("여행룩", null, clockHolder);
+        Outfit outfit = new Outfit("여행룩", 1L, null, clockHolder);
         outfit.addOutfitItems(List.of(1L, 2L, 3L));
 
         // when

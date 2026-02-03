@@ -1,5 +1,6 @@
 package com.yush.mycloset.outfit.presentation;
 
+import com.yush.mycloset.auth.presentation.LoginUserId;
 import com.yush.mycloset.global.dto.response.SuccessResponse;
 import com.yush.mycloset.outfit.application.OutfitService;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
@@ -30,16 +31,18 @@ public class OutfitController {
 
     @PostMapping
     public ResponseEntity<SuccessResponse<OutfitCreateResponse>> createOutfit(
-            @RequestBody @Valid OutfitCreateRequest request) {
-        OutfitCreateResponse response = outfitService.createOutfit(request);
+            @RequestBody @Valid OutfitCreateRequest request,
+            @LoginUserId Long userId
+    ) {
+        OutfitCreateResponse response = outfitService.createOutfit(request, userId);
         HttpStatus status = HttpStatus.CREATED;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
     }
 
     @GetMapping
-    public ResponseEntity<SuccessResponse<List<OutfitResponse>>> getOutfits() {
-        List<OutfitResponse> responses = outfitService.getAllOutfits();
+    public ResponseEntity<SuccessResponse<List<OutfitResponse>>> getOutfits(@LoginUserId Long userId) {
+        List<OutfitResponse> responses = outfitService.getAllOutfits(userId);
         HttpStatus status = HttpStatus.OK;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));
@@ -55,19 +58,20 @@ public class OutfitController {
 
     @GetMapping("/recent")
     public ResponseEntity<SuccessResponse<List<OutfitResponse>>> getRecentOutfits(
-            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @LoginUserId Long userId
     ) {
-        List<OutfitResponse> responses = outfitService.getRecentOutfits(pageable);
+        List<OutfitResponse> responses = outfitService.getRecentOutfits(pageable, userId);
         HttpStatus status = HttpStatus.OK;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<SuccessResponse<Void>> deleteOutfit(@PathVariable Long id) {
+    public ResponseEntity<SuccessResponse<Void>> deleteOutfit(@PathVariable Long id, @LoginUserId Long userId) {
         outfitService.deleteOutfit(id);
         HttpStatus status = HttpStatus.NO_CONTENT;
-        
+
         return ResponseEntity.status(status).body(SuccessResponse.of(status, null));
     }
 }

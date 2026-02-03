@@ -1,5 +1,6 @@
 package com.yush.mycloset.item.presentation;
 
+import com.yush.mycloset.auth.presentation.LoginUserId;
 import com.yush.mycloset.global.dto.response.SuccessResponse;
 import com.yush.mycloset.item.application.ItemService;
 import com.yush.mycloset.item.dto.request.ItemCreateRequest;
@@ -30,8 +31,11 @@ public class ItemController {
     private final ItemService itemService;
 
     @GetMapping
-    public ResponseEntity<SuccessResponse<List<ItemResponse>>> getItems() {
-        List<ItemResponse> responses = itemService.getAllItems();
+    public ResponseEntity<SuccessResponse<List<ItemResponse>>> getItems(
+            @LoginUserId Long userId
+    ) {
+
+        List<ItemResponse> responses = itemService.getAllItems(userId);
         HttpStatus status = HttpStatus.OK;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));
@@ -39,9 +43,10 @@ public class ItemController {
 
     @GetMapping(params = "category")
     public ResponseEntity<SuccessResponse<List<ItemResponse>>> getItemsByCategory(
-            @RequestParam String category
+            @RequestParam String category,
+            @LoginUserId Long userId
     ) {
-        List<ItemResponse> responses = itemService.getItemsByCategory(category);
+        List<ItemResponse> responses = itemService.getItemsByCategory(category, userId);
         HttpStatus status = HttpStatus.OK;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));
@@ -49,9 +54,10 @@ public class ItemController {
 
     @GetMapping("/recent")
     public ResponseEntity<SuccessResponse<List<ItemResponse>>> getRecentItems(
-            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @LoginUserId Long userId
     ) {
-        List<ItemResponse> responses = itemService.getRecentItems(pageable);
+        List<ItemResponse> responses = itemService.getRecentItems(pageable, userId);
         HttpStatus status = HttpStatus.OK;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));
@@ -59,8 +65,10 @@ public class ItemController {
 
     @PostMapping
     public ResponseEntity<SuccessResponse<ItemCreateResponse>> createItem(
-            @RequestBody @Valid ItemCreateRequest request) {
-        ItemCreateResponse response = itemService.createItem(request);
+            @RequestBody @Valid ItemCreateRequest request,
+            @LoginUserId Long userId
+    ) {
+        ItemCreateResponse response = itemService.createItem(request, userId);
         HttpStatus status = HttpStatus.CREATED;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
