@@ -4,8 +4,10 @@ import com.yush.mycloset.auth.presentation.LoginUserId;
 import com.yush.mycloset.global.dto.response.SuccessResponse;
 import com.yush.mycloset.outfit.application.OutfitService;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
+import com.yush.mycloset.outfit.dto.request.OutfitUpdateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
 import com.yush.mycloset.outfit.dto.response.OutfitResponse;
+import com.yush.mycloset.outfit.dto.response.OutfitUpdateResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -65,6 +68,18 @@ public class OutfitController {
         HttpStatus status = HttpStatus.OK;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<SuccessResponse<OutfitUpdateResponse>> updateOutfit(
+            @RequestBody OutfitUpdateRequest request,
+            @PathVariable Long id,
+            @LoginUserId Long userId
+    ) {
+        OutfitUpdateResponse response = outfitService.updateOutfit(request, id, userId);
+        HttpStatus status = HttpStatus.OK;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
     }
 
     @DeleteMapping("/{id}")

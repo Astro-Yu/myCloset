@@ -12,8 +12,10 @@ import com.yush.mycloset.item.domain.Item;
 import com.yush.mycloset.item.infrastructure.ItemRepository;
 import com.yush.mycloset.outfit.domain.Outfit;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
+import com.yush.mycloset.outfit.dto.request.OutfitUpdateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
 import com.yush.mycloset.outfit.dto.response.OutfitResponse;
+import com.yush.mycloset.outfit.dto.response.OutfitUpdateResponse;
 import com.yush.mycloset.outfit.infrastructure.OutfitRepository;
 import com.yush.mycloset.user.domain.User;
 import com.yush.mycloset.user.infrastructure.UserRepository;
@@ -22,6 +24,7 @@ import io.restassured.http.ContentType;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -207,6 +210,50 @@ class OutfitControllerTest {
                 () -> assertThat(recentOutfits).hasSize(2),
                 () -> assertThat(recentOutfits.get(0).name()).isEqualTo("최신 여행룩"),
                 () -> assertThat(recentOutfits.get(1).name()).isEqualTo("중간 캐주얼룩")
+        );
+    }
+
+    @Test
+    void 코디를_수정한다() {
+        // given
+        OutfitCreateRequest createRequest = new OutfitCreateRequest("수정 전 코디", itemIds, null);
+        OutfitCreateResponse createResponse = RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
+                .body(createRequest)
+                .when().post("/api/v1/outfits")
+                .then().log().all()
+                .statusCode(HttpStatus.CREATED.value())
+                .extract()
+                .jsonPath()
+                .getObject("data", OutfitCreateResponse.class);
+
+        Long outfitId = createResponse.id();
+        String newName = "수정 후 코디";
+        String newUrl = "새로운 url";
+
+        OutfitUpdateRequest updateRequest = new OutfitUpdateRequest(newName, newUrl);
+
+        // when
+        OutfitUpdateResponse updateResponse = RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
+                .body(updateRequest)
+                .when().patch("/api/v1/outfits/" + outfitId)
+                .then().log().all()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .jsonPath()
+                .getObject("data", OutfitUpdateResponse.class);
+
+        // then
+        Optional<Outfit> updatedOutfit = outfitRepository.findByIdWithOutfitItems(outfitId);
+
+        assertAll(
+                () -> assertThat(updatedOutfit).isPresent(),
+                () -> assertThat(updateResponse.id()).isEqualTo(outfitId),
+                () -> assertThat(updatedOutfit.get().getName()).isEqualTo(newName),
+                () -> assertThat(updatedOutfit.get().getImageUrl()).isEqualTo(newUrl)
         );
     }
 

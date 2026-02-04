@@ -23,14 +23,16 @@ class OutfitTest {
         // given
         String name = "데일리룩";
         String imageUrl = "https://example.com/image.jpg";
+        Long userId = 1L;
 
         // when
-        Outfit outfit = new Outfit(name, 1L, imageUrl, clockHolder);
+        Outfit outfit = new Outfit(name, userId, imageUrl, clockHolder);
 
         // then
         assertAll(
                 () -> assertThat(outfit.getName()).isEqualTo(name),
                 () -> assertThat(outfit.getImageUrl()).isEqualTo(imageUrl),
+                () -> assertThat(outfit.getUserId()).isEqualTo(userId),
                 () -> assertThat(outfit.getCreatedAt()).isEqualTo(clockHolder.now())
         );
     }
@@ -118,6 +120,84 @@ class OutfitTest {
                 () -> assertThat(outfit.hasOutfitItem(1L)).isFalse(),
                 () -> assertThat(outfit.hasOutfitItem(2L)).isFalse(),
                 () -> assertThat(outfit.hasOutfitItem(3L)).isFalse()
+        );
+    }
+
+    @Test
+    void 코디_주인인지_확인한다() {
+        // given
+        Long ownerId = 1L;
+        Long otherUserId = 2L;
+        Outfit outfit = new Outfit("내 코디", ownerId, null, clockHolder);
+
+        // when & then
+        assertAll(
+                () -> assertThat(outfit.isOwner(ownerId)).isTrue(),
+                () -> assertThat(outfit.isOwner(otherUserId)).isFalse()
+        );
+    }
+
+    @Test
+    void 코디_이름만_업데이트한다() {
+        // given
+        Outfit outfit = new Outfit("기존 이름", 1L, "기존 이미지", clockHolder);
+        String newName = "새로운 이름";
+
+        // when
+        outfit.update(newName, null, clockHolder);
+
+        // then
+        assertAll(
+                () -> assertThat(outfit.getName()).isEqualTo(newName),
+                () -> assertThat(outfit.getImageUrl()).isEqualTo("기존 이미지")
+        );
+    }
+
+    @Test
+    void 코디_이미지_URL만_업데이트한다() {
+        // given
+        Outfit outfit = new Outfit("기존 이름", 1L, "기존 이미지", clockHolder);
+        String newImageUrl = "새로운 이미지";
+
+        // when
+        outfit.update(null, newImageUrl, clockHolder);
+
+        // then
+        assertAll(
+                () -> assertThat(outfit.getName()).isEqualTo("기존 이름"),
+                () -> assertThat(outfit.getImageUrl()).isEqualTo(newImageUrl)
+        );
+    }
+
+    @Test
+    void 코디_이름과_이미지_URL_모두_업데이트한다() {
+        // given
+        Outfit outfit = new Outfit("기존 이름", 1L, "기존 이미지", clockHolder);
+        String newName = "새로운 이름";
+        String newImageUrl = "새로운 이미지";
+
+        // when
+        outfit.update(newName, newImageUrl, clockHolder);
+
+        // then
+        assertAll(
+                () -> assertThat(outfit.getName()).isEqualTo(newName),
+                () -> assertThat(outfit.getImageUrl()).isEqualTo(newImageUrl)
+        );
+    }
+
+    @Test
+    void 코디_업데이트시_유효하지_않은_이름과_이미지_URL은_무시된다() {
+        // given
+        Outfit outfit = new Outfit("기존 이름", 1L, "기존 이미지", clockHolder);
+
+        // when
+        outfit.update("", "", clockHolder);
+
+        // then
+        assertAll(
+                () -> assertThat(outfit.getName()).isEqualTo("기존 이름"),
+                () -> assertThat(outfit.getImageUrl()).isEqualTo("기존 이미지")
         );
     }
 }

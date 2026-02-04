@@ -16,6 +16,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import org.springframework.util.StringUtils;
 
 @Entity(name = "outfits")
 @Getter
@@ -77,5 +78,21 @@ public class Outfit extends BaseEntity {
     // TODO: N+1 문제 가능성 있음
     public void clearAllItems() {
         outfitItems.clear();
+    }
+
+    public boolean isOwner(Long userId) {
+        return this.userId.equals(userId);
+    }
+
+    public void update(String name, String imageUrl, ClockHolder clockHolder) {
+        if (StringUtils.hasText(name)) {
+            this.name = name;
+        }
+
+        if (StringUtils.hasText(imageUrl)) {
+            this.imageUrl = imageUrl;
+        }
+
+        this.updatedAt = clockHolder.now();
     }
 }
