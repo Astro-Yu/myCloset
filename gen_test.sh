@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# [설정] 색상 및 디버깅
+# [설정] 색상
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 RED='\033[0;31m'
@@ -18,7 +18,7 @@ if [ -z "$SOURCE_FILE" ]; then
     exit 1
 fi
 
-# 2. 출력 경로 및 클래스명 계산
+# 2. 경로 계산
 TARGET_PATH=${SOURCE_FILE/src\/main/src\/test}
 OUTPUT_FILE="${TARGET_PATH%.java}Test.java"
 CLASS_NAME=$(basename "$OUTPUT_FILE" .java)
@@ -27,50 +27,47 @@ BACKUP_FILE="${OUTPUT_FILE}.bak"
 
 echo "대상 소스: $SOURCE_FILE"
 echo "생성 위치: $OUTPUT_FILE"
-echo "클래스명: $CLASS_NAME"
 
-# 3. 기존 테스트 파일 처리
+# 3. 기존 테스트 백업
 EXISTING_CONTEXT=""
 if [ -f "$OUTPUT_FILE" ]; then
     echo -e "${YELLOW}⚠️ 기존 테스트 발견: 백업을 생성합니다.${NC}"
     cp "$OUTPUT_FILE" "$BACKUP_FILE"
-    EXISTING_CONTEXT="
-### Existing Test Code (이 코드를 참고하여 중복 없이 업데이트하세요)
-$(cat "$OUTPUT_FILE")
-"
+    EXISTING_CONTEXT="\n### Existing Test Code\n$(cat "$OUTPUT_FILE")"
 fi
 
 echo -e "\n${GREEN}>>> 2. Gemini CLI를 통한 코드 생성 및 정제${NC}"
 mkdir -p "$TARGET_DIR"
 
-# 규칙 + 기존코드 + 소스코드를 합쳐서 전달 후 '파일 정화'
+# 4. 생성 및 코드 블록 제거
+# 백틱 세 개를 변수에 담아 쉘의 오해를 방지함
+TICK='```'
+
 (
   cat "$RULE_FILE"
-  echo "$EXISTING_CONTEXT"
+  echo -e "$EXISTING_CONTEXT"
   echo -e "\n### Source Code to Test\n"
   cat "$SOURCE_FILE"
-) | gemini > "$OUTPUT_FILE"
+) | gemini > "${OUTPUT_FILE}.tmp"
 
-# [핵심 수정] 마크다운 코드 블록 기호(```) 및 언어 명시(java) 제거
-# 1. ```java 또는 ``` 로 시작하는 줄 삭제
-# 2. 줄 끝에 남은 ``` 제거
-sed -i -e '/^```/d' -e 's/```//g' "$OUTPUT_FILE"
+# grep -F 를 사용해 변수에 담긴 백틱 문자열이 포함된 줄을 제외함
+grep -v "$TICK" "${OUTPUT_FILE}.tmp" > "$OUTPUT_FILE"
+rm "${OUTPUT_FILE}.tmp"
 
-echo "✅ 파일 생성 및 코드 블록 정제 완료!"
+echo "✅ 정제 완료 (코드 블록 기호 제거됨)"
 
 echo -e "\n${GREEN}>>> 3. 빌드 도구 기반 테스트 실행${NC}"
 
+# 5. 테스트 실행 함수
 run_test() {
     if [ -f "./gradlew" ]; then
-        echo "🚀 Gradle 실행: ./gradlew test --tests $CLASS_NAME"
         ./gradlew test --tests "$CLASS_NAME"
         return $?
     elif [ -f "./mvnw" ]; then
-        echo "🚀 Maven 실행: ./mvnw test -Dtest=$CLASS_NAME"
         ./mvnw test -Dtest="$CLASS_NAME"
         return $?
     else
-        echo -e "${YELLOW}⚠️ 빌드 도구를 찾을 수 없어 실행을 스킵합니다.${NC}"
+        echo "❌ 빌드 도구를 찾을 수 없습니다."
         return 0
     fi
 }
@@ -78,11 +75,11 @@ run_test() {
 run_test
 TEST_RESULT=$?
 
-# 4. 결과 리포트 및 후처리
+# 6. 사후 처리
 if [ $TEST_RESULT -eq 0 ]; then
-    echo -e "\n${GREEN}✨ 테스트 성공! .bak 파일을 삭제합니다.${NC}"
+    echo -e "\n${GREEN}✨ 테스트 성공! .bak 삭제${NC}"
     [ -f "$BACKUP_FILE" ] && rm "$BACKUP_FILE"
 else
-    echo -e "\n${RED}❌ 테스트 실패! 원본 복구가 필요하면 mv $BACKUP_FILE $OUTPUT_FILE 를 실행하세요.${NC}"
+    echo -e "\n${RED}❌ 테스트 실패!${NC}"
     exit 1
 fi
