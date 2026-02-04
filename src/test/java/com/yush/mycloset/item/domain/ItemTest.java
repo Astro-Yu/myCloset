@@ -28,9 +28,10 @@ class ItemTest {
         Long price = 50000L;
         String brand = "리바이스";
         LocalDate purchaseDate = LocalDate.of(2026, 1, 1);
+        Long userId = 1L;
 
         // when
-        Item item = new Item(name, category, imageUrl, price, brand, purchaseDate, testClock, 1L);
+        Item item = new Item(name, category, imageUrl, price, brand, purchaseDate, testClock, userId);
 
         // then
         assertAll(
@@ -39,7 +40,8 @@ class ItemTest {
                 () -> assertThat(item.getImageUrl()).isEqualTo(imageUrl),
                 () -> assertThat(item.getPrice()).isEqualTo(price),
                 () -> assertThat(item.getBrand()).isEqualTo(brand),
-                () -> assertThat(item.getPurchaseDate()).isEqualTo(purchaseDate)
+                () -> assertThat(item.getPurchaseDate()).isEqualTo(purchaseDate),
+                () -> assertThat(item.getUserId()).isEqualTo(userId)
         );
     }
 
@@ -112,5 +114,76 @@ class ItemTest {
         // then
         assertThat(item.getImageUrl()).isEqualTo(newImageUrl);
     }
-}
 
+    @Test
+    void 아이템_소유자인지_확인한다() {
+        // given
+        Long ownerId = 1L;
+        Long otherId = 2L;
+        Item item = new Item("상의", Category.TOP, null, null, null, null, testClock, ownerId);
+
+        // when & then
+        assertAll(
+                () -> assertThat(item.isOwner(ownerId)).isTrue(),
+                () -> assertThat(item.isOwner(otherId)).isFalse()
+        );
+    }
+
+    @Test
+    void 아이템_정보를_전체_수정한다() {
+        // given
+        Item item = new Item("상의", Category.TOP, "old.jpg", 1000L, "oldBrand", LocalDate.of(2025, 1, 1), testClock, 1L);
+
+        String newName = "새로운 상의";
+        Category newCategory = Category.BOTTOM;
+        String newImage = "new.jpg";
+        Long newPrice = 2000L;
+        String newBrand = "newBrand";
+        LocalDate newDate = LocalDate.of(2026, 1, 1);
+        ClockHolder updateClock = new TestClockHolder(LocalDateTime.now().plusDays(1));
+
+        // when
+        item.update(newName, newCategory, newImage, newPrice, newBrand, newDate, updateClock);
+
+        // then
+        assertAll(
+                () -> assertThat(item.getName()).isEqualTo(newName),
+                () -> assertThat(item.getCategory()).isEqualTo(newCategory),
+                () -> assertThat(item.getImageUrl()).isEqualTo(newImage),
+                () -> assertThat(item.getPrice()).isEqualTo(newPrice),
+                () -> assertThat(item.getBrand()).isEqualTo(newBrand),
+                () -> assertThat(item.getPurchaseDate()).isEqualTo(newDate),
+                () -> assertThat(item.getUpdatedAt()).isEqualTo(updateClock.now())
+        );
+    }
+
+    @Test
+    void 아이템_정보를_부분_수정한다_입력값이_없으면_기존_값을_유지한다() {
+        // given
+        String originalName = "상의";
+        Category originalCategory = Category.TOP;
+        String originalImage = "old.jpg";
+        Long originalPrice = 1000L;
+        String originalBrand = "oldBrand";
+        LocalDate originalDate = LocalDate.of(2025, 1, 1);
+
+        Item item = new Item(originalName, originalCategory, originalImage, originalPrice, originalBrand, originalDate,
+                testClock, 1L);
+
+        ClockHolder updateClock = new TestClockHolder(LocalDateTime.now().plusDays(1));
+
+        // when
+        item.update(null, null, "", null, "  ", null, updateClock);
+
+        // then
+        assertAll(
+                () -> assertThat(item.getName()).isEqualTo(originalName),
+                () -> assertThat(item.getCategory()).isEqualTo(originalCategory),
+                () -> assertThat(item.getImageUrl()).isEqualTo(originalImage),
+                () -> assertThat(item.getPrice()).isEqualTo(originalPrice),
+                () -> assertThat(item.getBrand()).isEqualTo(originalBrand),
+                () -> assertThat(item.getPurchaseDate()).isEqualTo(originalDate),
+                () -> assertThat(item.getUpdatedAt()).isEqualTo(updateClock.now())
+        );
+    }
+}

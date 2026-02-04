@@ -4,8 +4,10 @@ import com.yush.mycloset.auth.presentation.LoginUserId;
 import com.yush.mycloset.global.dto.response.SuccessResponse;
 import com.yush.mycloset.item.application.ItemService;
 import com.yush.mycloset.item.dto.request.ItemCreateRequest;
+import com.yush.mycloset.item.dto.request.ItemUpdateRequest;
 import com.yush.mycloset.item.dto.response.ItemCreateResponse;
 import com.yush.mycloset.item.dto.response.ItemResponse;
+import com.yush.mycloset.item.dto.response.ItemUpdateResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -70,6 +73,18 @@ public class ItemController {
     ) {
         ItemCreateResponse response = itemService.createItem(request, userId);
         HttpStatus status = HttpStatus.CREATED;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<SuccessResponse<ItemUpdateResponse>> updateItem(
+            @RequestBody ItemUpdateRequest request,
+            @PathVariable Long id,
+            @LoginUserId Long userId
+    ) {
+        ItemUpdateResponse response = itemService.updateItem(request, id, userId);
+        HttpStatus status = HttpStatus.OK;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
     }

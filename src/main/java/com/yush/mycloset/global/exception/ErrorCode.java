@@ -18,7 +18,8 @@ public enum ErrorCode {
     PASSWORD_NOT_MATCH("A-001", "비밀번호가 일치하지 않습니다.", HttpStatus.UNAUTHORIZED),
     TOKEN_EXPIRED("A-002", "토큰이 만료되었습니다.", HttpStatus.UNAUTHORIZED),
     INVALID_TOKEN("A-003", "유효하지 않은 토큰입니다.", HttpStatus.UNAUTHORIZED),
-    UNAUTHORIZED("A-004", "인증이 필요합니다.", HttpStatus.UNAUTHORIZED);
+    UNAUTHORIZED("A-004", "인증이 필요합니다.", HttpStatus.UNAUTHORIZED),
+    ACCESS_DENIED("A-005", "해당 리소스에 대한 접근 권한이 없습니다.", HttpStatus.FORBIDDEN);
 
     private final String code;
     private final String message;

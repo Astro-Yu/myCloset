@@ -15,6 +15,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import org.springframework.util.StringUtils;
 
 @Getter
 @Entity(name = "items")
@@ -89,5 +90,35 @@ public class Item extends BaseEntity {
 
     public void updateImage(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public boolean isOwner(Long userId) {
+        return this.userId.equals(userId);
+    }
+
+    // TODO: update 테스트 만들기
+    public void update(String name, Category category, String imageUrl, Long price, String brand,
+                       LocalDate purchaseDate,
+                       ClockHolder clockHolder) {
+        if (StringUtils.hasText(name)) {
+            this.name = name;
+        }
+        if (category != null) {
+            this.category = category;
+        }
+        if (StringUtils.hasText(imageUrl)) {
+            this.imageUrl = imageUrl;
+        }
+        if (price != null) {
+            this.price = price;
+        }
+        if (StringUtils.hasText(brand)) {
+            this.brand = brand;
+        }
+        if (purchaseDate != null) {
+            this.purchaseDate = purchaseDate;
+        }
+
+        this.updatedAt = clockHolder.now();
     }
 }

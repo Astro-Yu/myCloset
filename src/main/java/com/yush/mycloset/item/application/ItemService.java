@@ -7,8 +7,10 @@ import com.yush.mycloset.item.domain.Category;
 import com.yush.mycloset.item.domain.Item;
 import com.yush.mycloset.item.dto.event.ItemDeleteEvent;
 import com.yush.mycloset.item.dto.request.ItemCreateRequest;
+import com.yush.mycloset.item.dto.request.ItemUpdateRequest;
 import com.yush.mycloset.item.dto.response.ItemCreateResponse;
 import com.yush.mycloset.item.dto.response.ItemResponse;
+import com.yush.mycloset.item.dto.response.ItemUpdateResponse;
 import com.yush.mycloset.item.infrastructure.ItemRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +31,7 @@ public class ItemService {
 
     public List<ItemResponse> getAllItems(Long userId) {
         List<Item> items = itemRepository.findByUserId(userId);
-        
+
         return items.stream()
                 .map(ItemResponse::of)
                 .toList();
@@ -69,5 +71,21 @@ public class ItemService {
 
         itemRepository.delete(item);
         eventPublisher.publishEvent(new ItemDeleteEvent(item.getId()));
+    }
+
+    @Transactional
+    public ItemUpdateResponse updateItem(ItemUpdateRequest request, Long id, Long userId) {
+        Item item = itemRepository.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.ITEM_NOT_FOUND));
+
+        if (!item.isOwner(userId)) {
+            throw new BusinessException(ErrorCode.ACCESS_DENIED);
+        }
+
+        Category category = Category.from(request.category());
+
+        item.update(request.name(), category, request.imageUrl(), request.price(), request.brand(),
+                request.purchaseDate(), clockHolder);
+
+        return null;
     }
 }

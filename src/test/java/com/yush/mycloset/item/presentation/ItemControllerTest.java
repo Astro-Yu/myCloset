@@ -10,6 +10,7 @@ import com.yush.mycloset.global.security.JwtProvider;
 import com.yush.mycloset.item.domain.Category;
 import com.yush.mycloset.item.domain.Item;
 import com.yush.mycloset.item.dto.request.ItemCreateRequest;
+import com.yush.mycloset.item.dto.request.ItemUpdateRequest;
 import com.yush.mycloset.item.dto.response.ItemResponse;
 import com.yush.mycloset.item.infrastructure.ItemRepository;
 import com.yush.mycloset.outfit.domain.Outfit;
@@ -20,6 +21,7 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -166,6 +168,31 @@ class ItemControllerTest {
                 .when().post("/api/v1/items")
                 .then().log().all()
                 .statusCode(HttpStatus.CREATED.value());
+    }
+
+    @Test
+    void 아이템을_수정한다() {
+        // given
+        Item item = itemRepository.save(
+                new Item("기존 이름", Category.TOP, null, null, null, null, testClock, user.getId()));
+        String updateName = "바뀐 이름";
+        ItemUpdateRequest request = new ItemUpdateRequest(updateName, "BOTTOM", null, null, null, null);
+
+        // when & then
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
+                .body(request)
+                .when().patch("/api/v1/items/" + item.getId())
+                .then().log().all()
+                .statusCode(HttpStatus.OK.value());
+
+        Optional<Item> updatedItem = itemRepository.findById(item.getId());
+
+        assertAll(
+                () -> assertThat(updatedItem).isPresent(),
+                () -> assertThat(updatedItem.get().getName()).isEqualTo(updateName)
+        );
     }
 
     @Test
