@@ -16,44 +16,46 @@ VALUES (1, 'Casual'),
        (4, 'Winter'),
        (5, 'Sporty');
 
+-- INSERT INTO users (id, nickname, email, password)
+-- VALUES (1, 'kim', 'ggg@gmail.com', '1234');
+
 -- Insert Items
--- Categories: TOP(0), BOTTOM(1), SHOES(2), ACCESSORY(3)
 
 -- Tops (category 0)
-INSERT INTO items (name, category, created_at, updated_at, deleted_at)
-VALUES ('White T-shirt', 'TOP', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Blue Denim Shirt', 'TOP', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Striped Polo', 'TOP', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Black Hoodie', 'TOP', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Summer Blouse', 'TOP', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
+INSERT INTO items (name, category, user_id, created_at, updated_at, deleted_at)
+VALUES ('White T-shirt', 'TOP', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Blue Denim Shirt', 'TOP', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Striped Polo', 'TOP', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Black Hoodie', 'TOP', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Summer Blouse', 'TOP', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
 
 -- Bottoms (category 1)
-INSERT INTO items (name, category, created_at, updated_at, deleted_at)
-VALUES ('Blue Jeans', 'BOTTOM', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Black Slacks', 'BOTTOM', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Khaki Shorts', 'BOTTOM', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Grey Sweatpants', 'BOTTOM', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Denim Skirt', 'BOTTOM', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
+INSERT INTO items (name, category, user_id, created_at, updated_at, deleted_at)
+VALUES ('Blue Jeans', 'BOTTOM', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Black Slacks', 'BOTTOM', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Khaki Shorts', 'BOTTOM', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Grey Sweatpants', 'BOTTOM', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Denim Skirt', 'BOTTOM', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
 
 -- Shoes (category 2)
-INSERT INTO items (name, category, created_at, updated_at, deleted_at)
-VALUES ('White Sneakers', 'SHOES', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Brown Leather Shoes', 'SHOES', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Black Boots', 'SHOES', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Sandals', 'SHOES', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Running Shoes', 'SHOES', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
+INSERT INTO items (name, category, user_id, created_at, updated_at, deleted_at)
+VALUES ('White Sneakers', 'SHOES', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Brown Leather Shoes', 'SHOES', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Black Boots', 'SHOES', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Sandals', 'SHOES', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Running Shoes', 'SHOES', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
 
 -- Accessories (category 3)
-INSERT INTO items (name, category, created_at, updated_at, deleted_at)
-VALUES ('Leather Belt', 'ACCESSORY', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Sunglasses', 'ACCESSORY', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Silver Necklace', 'ACCESSORY', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Baseball Cap', 'ACCESSORY', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
-       ('Watch', 'ACCESSORY', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
+INSERT INTO items (name, category, user_id, created_at, updated_at, deleted_at)
+VALUES ('Leather Belt', 'ACCESSORY', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Sunglasses', 'ACCESSORY', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Silver Necklace', 'ACCESSORY', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Baseball Cap', 'ACCESSORY', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL),
+       ('Watch', 'ACCESSORY', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
 
 -- Insert Outfits
-INSERT INTO outfits (name, created_at, updated_at, deleted_at)
-VALUES ('Casual Summer Look', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
+INSERT INTO outfits (name, user_id, created_at, updated_at, deleted_at)
+VALUES ('Casual Summer Look', 1, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), NULL);
 
 -- Link Items to Outfit
 -- Outfit: Casual Summer Look (id: 1)

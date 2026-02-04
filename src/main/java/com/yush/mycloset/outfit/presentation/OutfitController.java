@@ -4,6 +4,7 @@ import com.yush.mycloset.auth.presentation.LoginUserId;
 import com.yush.mycloset.global.dto.response.SuccessResponse;
 import com.yush.mycloset.outfit.application.OutfitService;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
+import com.yush.mycloset.outfit.dto.request.OutfitItemsCreateRequest;
 import com.yush.mycloset.outfit.dto.request.OutfitUpdateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
 import com.yush.mycloset.outfit.dto.response.OutfitResponse;
@@ -88,5 +89,17 @@ public class OutfitController {
         HttpStatus status = HttpStatus.NO_CONTENT;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, null));
+    }
+
+    @PostMapping("/{id}/items")
+    public ResponseEntity<SuccessResponse<OutfitUpdateResponse>> createOutfitItems(
+            @RequestBody OutfitItemsCreateRequest request,
+            @PathVariable Long id,
+            @LoginUserId Long userId
+    ) {
+        OutfitUpdateResponse response = outfitService.updateOutfitItems(request, id, userId);
+        HttpStatus status = HttpStatus.OK;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
     }
 }

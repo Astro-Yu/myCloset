@@ -95,8 +95,7 @@ public class Item extends BaseEntity {
     public boolean isOwner(Long userId) {
         return this.userId.equals(userId);
     }
-
-    // TODO: update 테스트 만들기
+    
     public void update(String name, Category category, String imageUrl, Long price, String brand,
                        LocalDate purchaseDate,
                        ClockHolder clockHolder) {

@@ -12,6 +12,7 @@ import com.yush.mycloset.item.domain.Item;
 import com.yush.mycloset.item.infrastructure.ItemRepository;
 import com.yush.mycloset.outfit.domain.Outfit;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
+import com.yush.mycloset.outfit.dto.request.OutfitItemsCreateRequest;
 import com.yush.mycloset.outfit.dto.request.OutfitUpdateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
 import com.yush.mycloset.outfit.dto.response.OutfitResponse;
@@ -40,13 +41,12 @@ import org.springframework.test.context.ActiveProfiles;
 class OutfitControllerTest {
 
     private final ClockHolder testClock = new TestClockHolder(LocalDateTime.now());
-
     @Autowired
     JwtProvider jwtProvider;
-    @Autowired
-    private ClockHolder testClockHolder;
     @LocalServerPort
     private int port;
+    @Autowired
+    private ClockHolder testClockHolder;
     @Autowired
     private OutfitRepository outfitRepository;
     @Autowired
@@ -55,7 +55,6 @@ class OutfitControllerTest {
     private UserRepository userRepository;
     @Autowired
     private EntityManager em;
-
     @Autowired
     private DbCleaner dbCleaner;
 
@@ -289,6 +288,56 @@ class OutfitControllerTest {
         assertAll(
                 () -> assertThat(outfitRepository.findById(response.id())).isEmpty(),
                 () -> assertThat(count).as("부모가 삭제되면 자식 아이템들도 모두 삭제되어야 한다").isEqualTo(0L)
+        );
+    }
+
+    @Test
+    void 코디에_아이템들을_추가한다() {
+        // given
+        OutfitCreateRequest createRequest = new OutfitCreateRequest("초기 코디", List.of(itemIds.get(0)), null);
+        OutfitCreateResponse createResponse = RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
+                .body(createRequest)
+                .when().post("/api/v1/outfits")
+                .then().log().all()
+                .statusCode(HttpStatus.CREATED.value())
+                .extract()
+                .jsonPath()
+                .getObject("data", OutfitCreateResponse.class);
+
+        Long outfitId = createResponse.id();
+
+        // Add new items
+        Item newItem1 = itemRepository.save(
+                new Item("새 아이템1", Category.ACCESSORY, null, null, null, null, testClockHolder, user.getId()));
+        Item newItem2 = itemRepository.save(
+                new Item("새 아이템2", Category.TOP, null, null, null, null, testClockHolder, user.getId()));
+
+        OutfitItemsCreateRequest addItemsRequest = new OutfitItemsCreateRequest(
+                List.of(newItem1.getId(), newItem2.getId()));
+
+        // when
+        OutfitUpdateResponse updateResponse = RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
+                .body(addItemsRequest)
+                .when().post("/api/v1/outfits/" + outfitId + "/items")
+                .then().log().all()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .jsonPath()
+                .getObject("data", OutfitUpdateResponse.class);
+
+        // then
+        Outfit updatedOutfit = outfitRepository.findByIdWithOutfitItems(outfitId).orElseThrow();
+
+        assertAll(
+                () -> assertThat(updateResponse.id()).isEqualTo(outfitId),
+                () -> assertThat(updatedOutfit.getOutfitItems()).hasSize(3), // 1 initial item + 2 new items
+                () -> assertThat(updatedOutfit.hasOutfitItem(itemIds.get(0))).isTrue(),
+                () -> assertThat(updatedOutfit.hasOutfitItem(newItem1.getId())).isTrue(),
+                () -> assertThat(updatedOutfit.hasOutfitItem(newItem2.getId())).isTrue()
         );
     }
 }

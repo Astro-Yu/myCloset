@@ -8,6 +8,7 @@ import com.yush.mycloset.item.infrastructure.ItemRepository;
 import com.yush.mycloset.outfit.domain.Outfit;
 import com.yush.mycloset.outfit.domain.OutfitItem;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
+import com.yush.mycloset.outfit.dto.request.OutfitItemsCreateRequest;
 import com.yush.mycloset.outfit.dto.request.OutfitUpdateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
 import com.yush.mycloset.outfit.dto.response.OutfitResponse;
@@ -124,9 +125,30 @@ public class OutfitService {
         return OutfitUpdateResponse.from(outfit);
     }
 
-//    // 소프트 딜리트 필요없을듯?
-//    @Transactional
-//    public void deleteOutfitItem() {
-//
-//    }
+    @Transactional
+    public OutfitUpdateResponse updateOutfitItems(OutfitItemsCreateRequest request, Long id, Long userId) {
+        Outfit outfit = outfitRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.OUTFIT_NOT_FOUND));
+
+        if (!outfit.isOwner(userId)) {
+            throw new BusinessException(ErrorCode.ACCESS_DENIED);
+        }
+
+        List<Long> requestedItemIds = request.itemIds();
+        List<Item> foundItems = itemRepository.findAllById(requestedItemIds);
+
+        if (foundItems.size() != requestedItemIds.size()) {
+            throw new BusinessException(ErrorCode.ITEM_NOT_FOUND);
+        }
+
+        outfit.addOutfitItems(requestedItemIds);
+
+        return OutfitUpdateResponse.from(outfit);
+    }
+
+    // 소프트 딜리트 필요없을듯?
+    @Transactional
+    public void deleteOutfitItem() {
+
+    }
 }
