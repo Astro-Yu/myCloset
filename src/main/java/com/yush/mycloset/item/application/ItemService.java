@@ -66,8 +66,10 @@ public class ItemService {
     }
 
     @Transactional
-    public void deleteItem(Long id) {
+    public void deleteItem(Long id, Long userId) {
         Item item = itemRepository.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.ITEM_NOT_FOUND));
+
+        validateUser(item, userId);
 
         itemRepository.delete(item);
         eventPublisher.publishEvent(new ItemDeleteEvent(item.getId()));
@@ -77,15 +79,18 @@ public class ItemService {
     public ItemUpdateResponse updateItem(ItemUpdateRequest request, Long id, Long userId) {
         Item item = itemRepository.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.ITEM_NOT_FOUND));
 
-        if (!item.isOwner(userId)) {
-            throw new BusinessException(ErrorCode.ACCESS_DENIED);
-        }
+        validateUser(item, userId);
 
         Category category = Category.from(request.category());
-
         item.update(request.name(), category, request.imageUrl(), request.price(), request.brand(),
                 request.purchaseDate(), clockHolder);
 
         return null;
+    }
+
+    private void validateUser(Item item, Long userId) {
+        if (!item.isOwner(userId)) {
+            throw new BusinessException(ErrorCode.ACCESS_DENIED);
+        }
     }
 }

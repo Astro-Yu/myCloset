@@ -103,9 +103,11 @@ public class OutfitService {
     }
 
     @Transactional
-    public void deleteOutfit(Long id) {
+    public void deleteOutfit(Long id, Long userId) {
         Outfit outfit = outfitRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.OUTFIT_NOT_FOUND));
+
+        validateOwner(outfit, userId);
 
         outfit.clearAllItems();
         outfitRepository.deleteById(id);
@@ -116,9 +118,7 @@ public class OutfitService {
         Outfit outfit = outfitRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.OUTFIT_NOT_FOUND));
 
-        if (!outfit.isOwner(userId)) {
-            throw new BusinessException(ErrorCode.ACCESS_DENIED);
-        }
+        validateOwner(outfit, userId);
 
         outfit.update(request.name(), request.imageUrl(), clockHolder);
 
@@ -130,9 +130,7 @@ public class OutfitService {
         Outfit outfit = outfitRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.OUTFIT_NOT_FOUND));
 
-        if (!outfit.isOwner(userId)) {
-            throw new BusinessException(ErrorCode.ACCESS_DENIED);
-        }
+        validateOwner(outfit, userId);
 
         List<Long> requestedItemIds = request.itemIds();
         List<Item> foundItems = itemRepository.findAllById(requestedItemIds);
@@ -146,9 +144,15 @@ public class OutfitService {
         return OutfitUpdateResponse.from(outfit);
     }
 
-    // 소프트 딜리트 필요없을듯?
+    // TODO: 소프트 딜리트 필요없을듯?
     @Transactional
     public void deleteOutfitItem() {
 
+    }
+
+    private void validateOwner(Outfit outfit, Long userId) {
+        if (!outfit.isOwner(userId)) {
+            throw new BusinessException(ErrorCode.ACCESS_DENIED);
+        }
     }
 }

@@ -85,7 +85,7 @@ public class OutfitController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<SuccessResponse<Void>> deleteOutfit(@PathVariable Long id, @LoginUserId Long userId) {
-        outfitService.deleteOutfit(id);
+        outfitService.deleteOutfit(id, userId);
         HttpStatus status = HttpStatus.NO_CONTENT;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, null));
