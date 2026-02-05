@@ -13,7 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.context.ActiveProfiles;
 
-@ActiveProfiles("test")
+ @ActiveProfiles("test")
 class OutfitTest {
 
     private final ClockHolder clockHolder = new TestClockHolder(LocalDateTime.now());
@@ -37,8 +37,7 @@ class OutfitTest {
         );
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"", " "})
+    @ParameterizedTest @ValueSource(strings = {"", " "})
     void 이름이_비어있거나_공백이면_예외가_발생한다(String invalidName) {
         // when & then
         assertThatThrownBy(() -> new Outfit(invalidName, 1L, "url", clockHolder))
@@ -198,6 +197,45 @@ class OutfitTest {
         assertAll(
                 () -> assertThat(outfit.getName()).isEqualTo("기존 이름"),
                 () -> assertThat(outfit.getImageUrl()).isEqualTo("기존 이미지")
+        );
+    }
+
+    @Test
+    void 코디에서_여러_아이템을_삭제한다() {
+        // given
+        Outfit outfit = new Outfit("OOTD", 1L, null, clockHolder);
+        outfit.addOutfitItems(List.of(1L, 2L, 3L, 4L));
+
+        List<Long> itemIdsToDelete = List.of(2L, 4L);
+
+        // when
+        outfit.deleteOutfitItems(itemIdsToDelete);
+
+        // then
+        assertAll(
+                () -> assertThat(outfit.hasOutfitItem(1L)).isTrue(),
+                () -> assertThat(outfit.hasOutfitItem(2L)).isFalse(),
+                () -> assertThat(outfit.hasOutfitItem(3L)).isTrue(),
+                () -> assertThat(outfit.hasOutfitItem(4L)).isFalse()
+        );
+    }
+
+    @Test
+    void 코디에서_일부_아이템만_삭제하고_나머지는_무시한다() {
+        // given
+        Outfit outfit = new Outfit("OOTD", 1L, null, clockHolder);
+        outfit.addOutfitItems(List.of(1L, 2L, 3L));
+
+        List<Long> itemIdsToDelete = List.of(2L, 99L, 100L); // 99L, 100L are non-existent
+
+        // when
+        outfit.deleteOutfitItems(itemIdsToDelete);
+
+        // then
+        assertAll(
+                () -> assertThat(outfit.hasOutfitItem(1L)).isTrue(),
+                () -> assertThat(outfit.hasOutfitItem(2L)).isFalse(),
+                () -> assertThat(outfit.hasOutfitItem(3L)).isTrue()
         );
     }
 }

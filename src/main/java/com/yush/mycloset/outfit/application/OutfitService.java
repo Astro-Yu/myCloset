@@ -9,6 +9,7 @@ import com.yush.mycloset.outfit.domain.Outfit;
 import com.yush.mycloset.outfit.domain.OutfitItem;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
 import com.yush.mycloset.outfit.dto.request.OutfitItemsCreateRequest;
+import com.yush.mycloset.outfit.dto.request.OutfitItemsDeleteRequest;
 import com.yush.mycloset.outfit.dto.request.OutfitUpdateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
 import com.yush.mycloset.outfit.dto.response.OutfitResponse;
@@ -144,10 +145,17 @@ public class OutfitService {
         return OutfitUpdateResponse.from(outfit);
     }
 
-    // TODO: 소프트 딜리트 필요없을듯?
+    // TODO: N+1 문제
     @Transactional
-    public void deleteOutfitItem() {
+    public void deleteOutfitItems(OutfitItemsDeleteRequest request, Long id, Long userId) {
+        Outfit outfit = outfitRepository.findByIdWithOutfitItems(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.OUTFIT_NOT_FOUND));
 
+        validateOwner(outfit, userId);
+
+        List<Long> requestedItemIds = request.itemIds();
+
+        outfit.deleteOutfitItems(requestedItemIds);
     }
 
     private void validateOwner(Outfit outfit, Long userId) {

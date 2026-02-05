@@ -5,6 +5,7 @@ import com.yush.mycloset.global.dto.response.SuccessResponse;
 import com.yush.mycloset.outfit.application.OutfitService;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
 import com.yush.mycloset.outfit.dto.request.OutfitItemsCreateRequest;
+import com.yush.mycloset.outfit.dto.request.OutfitItemsDeleteRequest;
 import com.yush.mycloset.outfit.dto.request.OutfitUpdateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
 import com.yush.mycloset.outfit.dto.response.OutfitResponse;
@@ -33,17 +34,6 @@ public class OutfitController {
 
     private final OutfitService outfitService;
 
-    @PostMapping
-    public ResponseEntity<SuccessResponse<OutfitCreateResponse>> createOutfit(
-            @RequestBody @Valid OutfitCreateRequest request,
-            @LoginUserId Long userId
-    ) {
-        OutfitCreateResponse response = outfitService.createOutfit(request, userId);
-        HttpStatus status = HttpStatus.CREATED;
-
-        return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
-    }
-
     @GetMapping
     public ResponseEntity<SuccessResponse<List<OutfitResponse>>> getOutfits(@LoginUserId Long userId) {
         List<OutfitResponse> responses = outfitService.getAllOutfits(userId);
@@ -71,6 +61,29 @@ public class OutfitController {
         return ResponseEntity.status(status).body(SuccessResponse.of(status, responses));
     }
 
+    @PostMapping
+    public ResponseEntity<SuccessResponse<OutfitCreateResponse>> createOutfit(
+            @RequestBody @Valid OutfitCreateRequest request,
+            @LoginUserId Long userId
+    ) {
+        OutfitCreateResponse response = outfitService.createOutfit(request, userId);
+        HttpStatus status = HttpStatus.CREATED;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
+    }
+
+    @PostMapping("/{id}/items")
+    public ResponseEntity<SuccessResponse<OutfitUpdateResponse>> createOutfitItems(
+            @RequestBody OutfitItemsCreateRequest request,
+            @PathVariable Long id,
+            @LoginUserId Long userId
+    ) {
+        OutfitUpdateResponse response = outfitService.updateOutfitItems(request, id, userId);
+        HttpStatus status = HttpStatus.OK;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
+    }
+
     @PatchMapping("/{id}")
     public ResponseEntity<SuccessResponse<OutfitUpdateResponse>> updateOutfit(
             @RequestBody OutfitUpdateRequest request,
@@ -91,15 +104,15 @@ public class OutfitController {
         return ResponseEntity.status(status).body(SuccessResponse.of(status, null));
     }
 
-    @PostMapping("/{id}/items")
-    public ResponseEntity<SuccessResponse<OutfitUpdateResponse>> createOutfitItems(
-            @RequestBody OutfitItemsCreateRequest request,
+    @DeleteMapping("/{id}/items")
+    public ResponseEntity<SuccessResponse<Void>> deleteOutfitItems(
+            @RequestBody OutfitItemsDeleteRequest request,
             @PathVariable Long id,
             @LoginUserId Long userId
     ) {
-        OutfitUpdateResponse response = outfitService.updateOutfitItems(request, id, userId);
-        HttpStatus status = HttpStatus.OK;
+        outfitService.deleteOutfitItems(request, id, userId);
+        HttpStatus status = HttpStatus.NO_CONTENT;
 
-        return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, null));
     }
 }

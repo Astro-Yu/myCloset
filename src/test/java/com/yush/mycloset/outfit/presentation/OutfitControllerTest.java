@@ -13,6 +13,7 @@ import com.yush.mycloset.item.infrastructure.ItemRepository;
 import com.yush.mycloset.outfit.domain.Outfit;
 import com.yush.mycloset.outfit.dto.request.OutfitCreateRequest;
 import com.yush.mycloset.outfit.dto.request.OutfitItemsCreateRequest;
+import com.yush.mycloset.outfit.dto.request.OutfitItemsDeleteRequest;
 import com.yush.mycloset.outfit.dto.request.OutfitUpdateRequest;
 import com.yush.mycloset.outfit.dto.response.OutfitCreateResponse;
 import com.yush.mycloset.outfit.dto.response.OutfitResponse;
@@ -67,7 +68,7 @@ class OutfitControllerTest {
         RestAssured.port = port;
         dbCleaner.clean();
 
-        user = userRepository.save(new User("유저1", "user@gmail.com", "1234!", testClock));
+        user = userRepository.save(new User("유저1", "user @gmail.com", "1234!", testClock));
         accessToken = jwtProvider.createToken(user.getId(), user.getEmail());
 
         Item itemTop = new Item("상의", Category.TOP, null, null, null, null, testClockHolder, user.getId());
@@ -338,6 +339,45 @@ class OutfitControllerTest {
                 () -> assertThat(updatedOutfit.hasOutfitItem(itemIds.get(0))).isTrue(),
                 () -> assertThat(updatedOutfit.hasOutfitItem(newItem1.getId())).isTrue(),
                 () -> assertThat(updatedOutfit.hasOutfitItem(newItem2.getId())).isTrue()
+        );
+    }
+
+    @Test
+    void 코디에서_특정_아이템들을_삭제한다() {
+        // given
+        OutfitCreateRequest createRequest = new OutfitCreateRequest("삭제 전 코디", itemIds, null);
+        OutfitCreateResponse createResponse = RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
+                .body(createRequest)
+                .when().post("/api/v1/outfits")
+                .then().log().all()
+                .statusCode(HttpStatus.CREATED.value())
+                .extract()
+                .jsonPath()
+                .getObject("data", OutfitCreateResponse.class);
+
+        Long outfitId = createResponse.id();
+        List<Long> itemsToDelete = List.of(itemIds.get(1), itemIds.get(2));
+        OutfitItemsDeleteRequest deleteRequest = new OutfitItemsDeleteRequest(itemsToDelete);
+
+        // when
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
+                .body(deleteRequest)
+                .when().delete("/api/v1/outfits/" + outfitId + "/items")
+                .then().log().all()
+                .statusCode(HttpStatus.NO_CONTENT.value());
+
+        // then
+        Outfit updatedOutfit = outfitRepository.findByIdWithOutfitItems(outfitId).orElseThrow();
+
+        assertAll(
+                () -> assertThat(updatedOutfit.getOutfitItems()).hasSize(1),
+                () -> assertThat(updatedOutfit.hasOutfitItem(itemIds.get(0))).isTrue(),
+                () -> assertThat(updatedOutfit.hasOutfitItem(itemIds.get(1))).isFalse(),
+                () -> assertThat(updatedOutfit.hasOutfitItem(itemIds.get(2))).isFalse()
         );
     }
 }

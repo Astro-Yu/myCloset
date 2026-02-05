@@ -10,7 +10,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -68,6 +70,13 @@ public class Outfit extends BaseEntity {
 
     public void deleteOutfitItem(Long itemId) {
         outfitItems.removeIf(outfitItem -> outfitItem.getItemId().equals(itemId));
+    }
+
+    // TODO: N+1 문제
+    public void deleteOutfitItems(List<Long> inputItemIds) {
+        Set<Long> itemIds = new HashSet<>(inputItemIds);
+
+        this.outfitItems.removeIf(outfitItem -> itemIds.contains(outfitItem.getItemId()));
     }
 
     public boolean hasOutfitItem(Long itemId) {
