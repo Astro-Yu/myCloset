@@ -6,6 +6,7 @@ import com.yush.mycloset.global.exception.ErrorCode;
 import com.yush.mycloset.user.domain.User;
 import com.yush.mycloset.user.dto.request.UserCreateRequest;
 import com.yush.mycloset.user.dto.response.UserCreateResponse;
+import com.yush.mycloset.user.dto.response.UserResponse;
 import com.yush.mycloset.user.infrastructure.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -34,9 +35,16 @@ public class UserService {
     }
 
     @Transactional
-    public void withdraw(Long id) {
-        User user = userRepository.findById(id)
+    public void withdraw(Long userId) {
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
         userRepository.delete(user);
+    }
+
+    public UserResponse getUserInfo(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_UNAUTHENTICATED));
+
+        return UserResponse.from(user);
     }
 }

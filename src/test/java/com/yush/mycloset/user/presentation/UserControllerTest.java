@@ -1,11 +1,14 @@
 package com.yush.mycloset.user.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 import com.yush.mycloset.common.DbCleaner;
 import com.yush.mycloset.global.security.JwtProvider;
+import com.yush.mycloset.user.application.UserService;
 import com.yush.mycloset.user.dto.request.UserCreateRequest;
 import com.yush.mycloset.user.dto.response.UserCreateResponse;
+import com.yush.mycloset.user.dto.response.UserResponse;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.AfterEach;
@@ -31,6 +34,9 @@ class UserControllerTest {
     @Autowired
     private JwtProvider jwtProvider;
 
+    @Autowired
+    private UserService userService; // Add UserService to directly create a user for token generation
+
     @BeforeEach
     void setUp() {
         RestAssured.port = port;
@@ -45,7 +51,7 @@ class UserControllerTest {
     @Test
     void createUser() {
         // given
-        UserCreateRequest request = new UserCreateRequest("yush", "yush @example.com", "password123");
+        UserCreateRequest request = new UserCreateRequest("yush", "yush@example.com", "password123");
 
         // when
         UserCreateResponse response = RestAssured.given().log().all()
@@ -87,5 +93,34 @@ class UserControllerTest {
                 .when().delete("/api/v1/users/" + createdUser.id())
                 .then().log().all()
                 .statusCode(HttpStatus.NO_CONTENT.value());
+    }
+
+    @Test
+    void 내_정보를_조회한다() {
+        // given
+        String username = "loggedInUser";
+        String email = "loggedin@example.com";
+        String password = "securepassword";
+        UserCreateRequest userCreateRequest = new UserCreateRequest(username, email, password);
+        UserCreateResponse createdUser = userService.addUser(userCreateRequest); // Directly create user for simplicity
+
+        String accessToken = jwtProvider.createToken(createdUser.id(), email);
+
+        // when
+        UserResponse response = RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + accessToken)
+                .when().get("/api/v1/users/me")
+                .then().log().all()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .jsonPath()
+                .getObject("data", UserResponse.class);
+
+        // then
+        assertAll(
+                () -> assertThat(response.id()).isEqualTo(createdUser.id()),
+                () -> assertThat(response.nickname()).isEqualTo(username)
+        );
     }
 }
