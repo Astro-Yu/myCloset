@@ -31,9 +31,13 @@ public class SecurityConfig {
                                 "/v3/api-docs",
                                 "/v3/api-docs/**",
                                 "/swagger-resources/**",
-                                "/webjars/**"
+                                "/webjars/**",
+                                "/h2-console/**"
                         ).permitAll()
                         .anyRequest().authenticated()
+                )
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.sameOrigin())
                 )
                 // 커스텀 필터를 아이디/비번 필터 앞에 배치
                 .addFilterBefore(new JwtAuthenticationFilter(jwtProvider, userDetailsService),

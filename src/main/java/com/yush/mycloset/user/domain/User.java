@@ -39,4 +39,8 @@ public class User extends BaseEntity {
         this.password = password;
         this.createdAt = clockHolder.now();
     }
+
+    public boolean matchId(Long id) {
+        return this.id.equals(id);
+    }
 }

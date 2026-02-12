@@ -43,7 +43,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<SuccessResponse<Void>> delete(@PathVariable Long id) {
+    public ResponseEntity<SuccessResponse<Void>> deleteUser(@PathVariable Long id) {
         userService.withdraw(id);
         HttpStatus status = HttpStatus.NO_CONTENT;
 

@@ -38,6 +38,8 @@ public class UserService {
     public void withdraw(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        validateUser(user, userId);
         userRepository.delete(user);
     }
 
@@ -46,5 +48,11 @@ public class UserService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_UNAUTHENTICATED));
 
         return UserResponse.from(user);
+    }
+
+    public void validateUser(User user, Long id) {
+        if (user.matchId(id)) {
+            throw new BusinessException(ErrorCode.ACCESS_DENIED);
+        }
     }
 }
