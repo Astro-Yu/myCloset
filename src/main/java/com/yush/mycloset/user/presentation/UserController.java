@@ -12,7 +12,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,9 +41,9 @@ public class UserController {
         return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<SuccessResponse<Void>> deleteUser(@PathVariable Long id) {
-        userService.withdraw(id);
+    @DeleteMapping
+    public ResponseEntity<SuccessResponse<Void>> deleteUser(@LoginUserId Long userId) {
+        userService.withdraw(userId);
         HttpStatus status = HttpStatus.NO_CONTENT;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, null));

@@ -21,3 +21,6 @@ spring:
         format_sql: true
         highlight_sql: true
     defer-datasource-initialization: true
+s3:
+  bucket-name: ${S3_BUCKET_NAME}
+  bucket-path: ${S3_DEV_BUCKET_PATH}
