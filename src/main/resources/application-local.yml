@@ -21,6 +21,13 @@ spring:
         format_sql: true
         highlight_sql: true
     defer-datasource-initialization: true
+
+  cloud:
+    aws:
+      region:
+        static: ap-northeast-2
+      stack:
+        auto: false
 s3:
   bucket-name: ${S3_BUCKET_NAME}
   bucket-path: ${S3_DEV_BUCKET_PATH}

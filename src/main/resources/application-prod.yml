@@ -6,3 +6,10 @@ spring:
         default_batch_fetch_size: 100
         format_sql: true
         highlight_sql: true
+
+  cloud:
+    aws:
+      region:
+        static: ap-northeast-2
+      stack:
+        auto: false
