@@ -51,7 +51,7 @@ public class UserService {
     }
 
     public void validateUser(User user, Long id) {
-        if (user.matchId(id)) {
+        if (!user.matchId(id)) {
             throw new BusinessException(ErrorCode.ACCESS_DENIED);
         }
     }
