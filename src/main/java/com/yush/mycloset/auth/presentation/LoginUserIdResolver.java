@@ -26,8 +26,7 @@ public class LoginUserIdResolver implements HandlerMethodArgumentResolver {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null) {
-            // TODO: 인증되지 않은 유저의 경우, 적절한 예외 내보내기
-            return null;
+            return new IllegalStateException("인증 정보가 유효하지 않습니다.");
         }
 
         UserAdaptor userAdaptor = (UserAdaptor) authentication.getPrincipal();
