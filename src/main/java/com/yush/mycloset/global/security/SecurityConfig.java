@@ -18,6 +18,7 @@ public class SecurityConfig {
     private final JwtProvider jwtProvider;
     private final UserDetailsService userDetailsService;
 
+    //TODO: Cross Origin 설정 다시 해야함.
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -27,6 +28,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/v1/auth/login",
                                 "/api/v1/users",
+                                "/api/v1/users/exists",
                                 "/swagger-ui/**",
                                 "/v3/api-docs",
                                 "/v3/api-docs/**",
