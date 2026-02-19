@@ -4,6 +4,7 @@ import com.yush.mycloset.auth.presentation.LoginUserId;
 import com.yush.mycloset.global.dto.response.SuccessResponse;
 import com.yush.mycloset.user.application.UserService;
 import com.yush.mycloset.user.dto.request.UserCreateRequest;
+import com.yush.mycloset.user.dto.response.EmailAvailabilityResponse;
 import com.yush.mycloset.user.dto.response.UserCreateResponse;
 import com.yush.mycloset.user.dto.response.UserResponse;
 import jakarta.validation.Valid;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -27,6 +29,14 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<SuccessResponse<UserResponse>> getMyInfo(@LoginUserId Long userId) {
         UserResponse response = userService.getUserInfo(userId);
+        HttpStatus status = HttpStatus.OK;
+
+        return ResponseEntity.status(status).body(SuccessResponse.of(status, response));
+    }
+
+    @GetMapping("/exists")
+    public ResponseEntity<SuccessResponse<EmailAvailabilityResponse>> checkEmailDuplicate(@RequestParam String email) {
+        EmailAvailabilityResponse response = userService.isEmailDuplicated(email);
         HttpStatus status = HttpStatus.OK;
 
         return ResponseEntity.status(status).body(SuccessResponse.of(status, response));

@@ -5,6 +5,7 @@ import com.yush.mycloset.global.exception.BusinessException;
 import com.yush.mycloset.global.exception.ErrorCode;
 import com.yush.mycloset.user.domain.User;
 import com.yush.mycloset.user.dto.request.UserCreateRequest;
+import com.yush.mycloset.user.dto.response.EmailAvailabilityResponse;
 import com.yush.mycloset.user.dto.response.UserCreateResponse;
 import com.yush.mycloset.user.dto.response.UserResponse;
 import com.yush.mycloset.user.infrastructure.UserRepository;
@@ -56,5 +57,9 @@ public class UserService {
         if (!user.matchId(id)) {
             throw new BusinessException(ErrorCode.ACCESS_DENIED);
         }
+    }
+
+    public EmailAvailabilityResponse isEmailDuplicated(String email) {
+        return new EmailAvailabilityResponse(userRepository.existsByEmail(email));
     }
 }
