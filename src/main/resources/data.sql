@@ -7,7 +7,6 @@ FROM outfits;
 DELETE
 FROM tag;
 
-
 -- Insert Tags
 INSERT INTO tag (id, name)
 VALUES (1, 'Casual'),
