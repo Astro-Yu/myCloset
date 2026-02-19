@@ -12,6 +12,7 @@ public enum ErrorCode {
     ITEM_NOT_FOUND("I-002", "존재하지 않는 아이템입니다.", HttpStatus.NOT_FOUND),
 
     USER_NOT_FOUND("U-001", "존재하지 않는 유저입니다.", HttpStatus.NOT_FOUND),
+    USER_EMAIL_CONFLICT("U-002", "이미 존재하는 이메일입니다.", HttpStatus.CONFLICT),
 
     OUTFIT_NOT_FOUND("O-001", "존재하지 않는 코디입니다.", HttpStatus.NOT_FOUND),
 

@@ -24,7 +24,9 @@ public class UserService {
 
     @Transactional
     public UserCreateResponse addUser(UserCreateRequest request) {
-        // TODO: 유저 이메일 중복 체크
+        if (userRepository.existsByEmail(request.email())) {
+            throw new BusinessException(ErrorCode.USER_EMAIL_CONFLICT);
+        }
 
         String encodedPassword = passwordEncoder.encode(request.password());
         User user = new User(request.nickname(), request.email(), encodedPassword, clockHolder);
