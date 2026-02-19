@@ -86,7 +86,7 @@ public class OutfitController {
 
     @PatchMapping("/{id}")
     public ResponseEntity<SuccessResponse<OutfitUpdateResponse>> updateOutfit(
-            @RequestBody OutfitUpdateRequest request,
+            @RequestBody @Valid OutfitUpdateRequest request,
             @PathVariable Long id,
             @LoginUserId Long userId
     ) {
