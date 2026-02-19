@@ -79,7 +79,7 @@ public class ItemController {
 
     @PatchMapping("/{id}")
     public ResponseEntity<SuccessResponse<ItemUpdateResponse>> updateItem(
-            @RequestBody ItemUpdateRequest request,
+            @RequestBody @Valid ItemUpdateRequest request,
             @PathVariable Long id,
             @LoginUserId Long userId
     ) {
